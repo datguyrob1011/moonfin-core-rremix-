@@ -19,6 +19,7 @@ Future<void> showContextMenu(
   VoidCallback? onChanged,
   CollectionRemovalContext? collectionRemoval,
   bool isContinueWatchingOrNextUp = false,
+  CollectionPinContext? collectionPins,
 }) {
   final service = ItemMembershipService.instance;
   final playlists = service.getCachedPlaylistsContaining(item);
@@ -31,6 +32,7 @@ Future<void> showContextMenu(
     isContinueWatchingOrNextUp: isContinueWatchingOrNextUp,
     playlistMemberships: playlists,
     collectionMemberships: collections,
+    collectionPins: collectionPins,
   ).isNotEmpty;
   if (!hasActions) return Future<void>.value();
 
@@ -48,6 +50,7 @@ Future<void> showContextMenu(
       isContinueWatchingOrNextUp: isContinueWatchingOrNextUp,
       initialPlaylists: playlists,
       initialCollections: collections,
+      collectionPins: collectionPins,
     ),
   );
 }
@@ -60,6 +63,7 @@ class _ContextMenu extends StatefulWidget {
   final bool isContinueWatchingOrNextUp;
   final List<ItemPlaylistMembership> initialPlaylists;
   final List<ItemCollectionMembership> initialCollections;
+  final CollectionPinContext? collectionPins;
 
   const _ContextMenu({
     required this.parentContext,
@@ -69,6 +73,7 @@ class _ContextMenu extends StatefulWidget {
     this.isContinueWatchingOrNextUp = false,
     required this.initialPlaylists,
     required this.initialCollections,
+    this.collectionPins,
   });
 
   @override
@@ -148,6 +153,7 @@ class _ContextMenuState extends State<_ContextMenu> {
         isContinueWatchingOrNextUp: widget.isContinueWatchingOrNextUp,
         playlistMemberships: _playlists,
         collectionMemberships: _collections,
+        collectionPins: widget.collectionPins,
       );
     }
     final actions = _actions;

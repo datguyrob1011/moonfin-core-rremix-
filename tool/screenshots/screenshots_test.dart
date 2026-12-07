@@ -24,6 +24,7 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
 import 'package:moonfin/data/services/background_service.dart';
@@ -348,7 +349,13 @@ class _ClientFactory extends Fake implements MediaServerClientFactory {
   final MediaServerClient client;
   @override
   MediaServerClient clientForServerOrActive(String? serverId) => client;
+  @override
+  MediaServerClient? getClientIfExists(String serverId) => client;
+  @override
+  String serverIdOf(MediaServerClient client) => 'sample';
 }
+
+class _Mutations extends Fake implements ItemMutationRepository {}
 
 class _Background extends Fake implements BackgroundService {
   @override
@@ -417,6 +424,7 @@ void main() {
     GetIt.instance
       ..registerSingleton<MediaServerClientFactory>(_ClientFactory(client))
       ..registerSingleton<BackgroundService>(_Background())
+      ..registerSingleton<ItemMutationRepository>(_Mutations())
       ..registerSingleton<MdbListRepository>(
         MdbListRepository(client, TmdbRepository(client)),
       );
@@ -510,5 +518,13 @@ void main() {
   testWidgets('collections', (tester) async {
     await render(tester, const LibraryBrowseScreen(libraryId: 'collections'));
     await save(tester, 'collections-top-level');
+  });
+
+  testWidgets('collection menu', (tester) async {
+    await render(tester, const LibraryBrowseScreen(libraryId: 'collections'));
+    await tester.longPress(find.text('Copper Canyon Trilogy').first);
+    await tester.pump();
+    await settleImages(tester);
+    await save(tester, 'collection-menu');
   });
 }

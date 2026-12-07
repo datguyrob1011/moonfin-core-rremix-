@@ -36,6 +36,7 @@ import '../../navigation/route_lifecycle_observer.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/fullscreen_backdrop_switcher.dart';
+import '../../widgets/focus/context_action.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -228,6 +229,17 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   }
 
   ModalRoute<dynamic>? _observedRoute;
+
+  /// Pin and hide for a collection in a Collections library.
+  CollectionPinContext? _collectionPinsFor(AggregatedItem item) {
+    if (!_vm.isCollectionsLibrary || item.type != 'BoxSet') return null;
+    return CollectionPinContext(
+      pinned: _vm.isCollectionPinned(item.id),
+      hidden: _vm.isCollectionHidden(item.id),
+      setPinned: (pinned) => _vm.setCollectionPinned(item.id, pinned),
+      setHidden: (hidden) => _vm.setCollectionHidden(item.id, hidden),
+    );
+  }
 
   final _allLetterFocusNode = FocusNode(debugLabel: 'alpha_all_letter');
   final _gridAreaFocusNode = FocusNode(
@@ -1948,8 +1960,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           _vm.loadMore();
           return KeyEventResult.handled;
         },
-        onLongPress: () =>
-            showContextMenu(context, item, onChanged: () => setState(() {})),
+        onLongPress: () => showContextMenu(
+          context,
+          item,
+          onChanged: () => setState(() {}),
+          collectionPins: _collectionPinsFor(item),
+        ),
         onTap: () => _onItemTap(item),
       );
     }
@@ -2181,6 +2197,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                           context,
                           item,
                           onChanged: () => setState(() {}),
+                          collectionPins: _collectionPinsFor(item),
                         ),
                         onTap: () => _onItemTap(item),
                       );
@@ -2970,6 +2987,15 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
               accent: accent,
               onSurface: onSurface,
             ),
+            if (vm.isCollectionsLibrary)
+              _DialogCheckboxTile(
+                label: l10n.showHiddenCollections,
+                checked: vm.showHiddenCollections,
+                onTap: () =>
+                    vm.setShowHiddenCollections(!vm.showHiddenCollections),
+                accent: accent,
+                onSurface: onSurface,
+              ),
             if (vm.canFolderView)
               _DialogCheckboxTile(
                 label: l10n.libraryFolderView,

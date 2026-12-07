@@ -18,6 +18,7 @@ import '../utils/blocked_ratings.dart';
 import '../repositories/mdblist_repository.dart';
 import '../repositories/multi_server_repository.dart';
 import '../services/collection_nesting.dart';
+import '../services/collection_visibility.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/user_ratings_api.dart';
@@ -222,6 +223,51 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       libraryId.isNotEmpty &&
       (_client.serverType == ServerType.jellyfin ||
           _client.serverType == ServerType.emby);
+
+  /// Whether this browse hides nested collections and offers pins and hides.
+  bool get isCollectionsLibrary => _isCollectionsLibrary;
+
+  /// The pins and hides this Collections browse shows, for the item menu.
+  CollectionLayout? get collectionLayout => _collectionLayout;
+
+  bool _showHiddenCollections = false;
+
+  /// Whether collections the user hid show anyway, so they can be found and
+  /// shown again. Lasts until the library is left.
+  bool get showHiddenCollections => _showHiddenCollections;
+
+  Future<void> setShowHiddenCollections(bool value) async {
+    if (value == _showHiddenCollections) return;
+    _showHiddenCollections = value;
+    await load();
+  }
+
+  bool isCollectionPinned(String id) =>
+      _collectionLayout?.isPinned(id) ?? false;
+
+  bool isCollectionHidden(String id) =>
+      _collectionLayout?.hiddenIds.contains(id) ?? false;
+
+  /// Saves a pin to the user's display preferences on the server. The store
+  /// tells this browse to load again once it's saved.
+  Future<void> setCollectionPinned(String id, bool pinned) =>
+      CollectionVisibilityStore.instance.setPinned(
+        _client,
+        id,
+        pinned: pinned,
+        defaultPinnedIds: _collectionLayout?.defaultPinnedIds ?? const [],
+      );
+
+  Future<void> setCollectionHidden(String id, bool hidden) =>
+      CollectionVisibilityStore.instance.setHidden(
+        _client,
+        id,
+        hidden: hidden,
+      );
+
+  void _onCollectionVisibilityChanged() {
+    if (_isCollectionsLibrary && !_disposed) unawaited(load());
+  }
   bool _initialLibraryFilterSet = false;
   bool _imageTypeSynced = false;
   bool _libraryMetaResolved = false;
@@ -470,8 +516,18 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     required int generation,
   }) async {
     items = withoutBlockedItems(items);
-    if (_collectionLayout case final layout? when layout.nestedIds.isNotEmpty) {
-      items = items.where((item) => !layout.nestedIds.contains(item.id)).toList();
+    if (_collectionLayout case final layout?
+        when layout.nestedIds.isNotEmpty || layout.hiddenIds.isNotEmpty) {
+      final hidden = _showHiddenCollections ? const <String>{} : layout.hiddenIds;
+      items = items
+          .where(
+            (item) =>
+                !layout.nestedIds.contains(item.id) ||
+                // A pinned nested collection leads the first page.
+                layout.isPinned(item.id),
+          )
+          .where((item) => !hidden.contains(item.id))
+          .toList();
     }
     if (!isPlaylistBrowse) return items;
 
@@ -595,6 +651,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
         : null;
     _prefs.addListener(_onPrefsChanged);
     userDataSync.addListener(_onUserDataChanged);
+    CollectionVisibilityStore.instance.addListener(
+      _onCollectionVisibilityChanged,
+    );
   }
 
   /// Whether anything the grid shows has been watched, favourited or rated
@@ -2540,6 +2599,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     _pageWalkGeneration++;
     _prefs.removeListener(_onPrefsChanged);
     userDataSync.removeListener(_onUserDataChanged);
+    CollectionVisibilityStore.instance.removeListener(
+      _onCollectionVisibilityChanged,
+    );
     super.dispose();
   }
 }

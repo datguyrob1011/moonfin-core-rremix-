@@ -19839,5 +19839,29 @@
   "shufflePickLoadFailed": "Couldn't load from the server.",
   "@shufflePickLoadFailed": {
     "description": "Help me pick shuffle: shown when a request fails, above a retry button"
+  },
+  "contextMenuPinCollection": "Pin to Top",
+  "@contextMenuPinCollection": {
+    "description": "Collection menu: keeps this collection first in Collections and gives it a row on Home"
+  },
+  "contextMenuUnpinCollection": "Unpin from Top",
+  "@contextMenuUnpinCollection": {
+    "description": "Collection menu: undoes Pin to Top"
+  },
+  "contextMenuHideCollection": "Hide from Collections",
+  "@contextMenuHideCollection": {
+    "description": "Collection menu: leaves this collection out of the Collections library"
+  },
+  "contextMenuShowCollection": "Show in Collections",
+  "@contextMenuShowCollection": {
+    "description": "Collection menu: undoes Hide from Collections"
+  },
+  "showHiddenCollections": "Show hidden collections",
+  "@showHiddenCollections": {
+    "description": "Collections library settings: shows collections the user hid"
+  },
+  "collectionVisibilitySaveFailed": "Couldn't save that to your server.",
+  "@collectionVisibilitySaveFailed": {
+    "description": "Shown when a collection's pin or hide can't be saved"
   }
 }

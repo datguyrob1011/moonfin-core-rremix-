@@ -46,6 +46,22 @@ class ItemContextAction {
   });
 }
 
+/// Pin and hide for a collection shown in a Collections library, which keep
+/// it at the top or out of the way on every device signed in as the user.
+class CollectionPinContext {
+  final bool pinned;
+  final bool hidden;
+  final Future<void> Function(bool pinned) setPinned;
+  final Future<void> Function(bool hidden) setHidden;
+
+  const CollectionPinContext({
+    required this.pinned,
+    required this.hidden,
+    required this.setPinned,
+    required this.setHidden,
+  });
+}
+
 /// The collection a context menu was opened from, when there is one.
 class CollectionRemovalContext {
   final String collectionName;
@@ -183,6 +199,7 @@ List<ItemContextAction> contextActionsFor(
   bool isContinueWatchingOrNextUp = false,
   List<ItemPlaylistMembership>? playlistMemberships,
   List<ItemCollectionMembership>? collectionMemberships,
+  CollectionPinContext? collectionPins,
 }) {
   final l10n = AppLocalizations.of(context);
   final mutations = GetIt.instance<ItemMutationRepository>();
@@ -354,6 +371,37 @@ List<ItemContextAction> contextActionsFor(
         onChanged?.call();
       },
     ));
+
+    if (collectionPins != null && type == 'BoxSet') {
+      Future<void> save(Future<void> Function() change) async {
+        try {
+          await change();
+          onChanged?.call();
+        } catch (_) {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.collectionVisibilitySaveFailed)),
+          );
+        }
+      }
+
+      actions.add(ItemContextAction(
+        icon: collectionPins.pinned ? Icons.push_pin : Icons.push_pin_outlined,
+        label: collectionPins.pinned
+            ? l10n.contextMenuUnpinCollection
+            : l10n.contextMenuPinCollection,
+        onSelect: () =>
+            save(() => collectionPins.setPinned(!collectionPins.pinned)),
+      ));
+      actions.add(ItemContextAction(
+        icon: collectionPins.hidden ? Icons.visibility : Icons.visibility_off,
+        label: collectionPins.hidden
+            ? l10n.contextMenuShowCollection
+            : l10n.contextMenuHideCollection,
+        onSelect: () =>
+            save(() => collectionPins.setHidden(!collectionPins.hidden)),
+      ));
+    }
 
     if (canManageCollections) {
       actions.add(ItemContextAction(
