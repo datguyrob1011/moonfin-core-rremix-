@@ -119,7 +119,7 @@ class _HolidayShowScreenState extends State<HolidayShowScreen> {
             tag: show.backdropTag,
           );
     return RequestInitialFocus(
-      targetNode: show == null ? null : _firstFocus,
+      targetNode: _loading || show != null ? _firstFocus : null,
       child: Scaffold(
         backgroundColor: AppColorScheme.background,
         body: Stack(

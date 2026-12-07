@@ -311,7 +311,9 @@ class _HolidayHubScreenState extends State<HolidayHubScreen> {
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
     final backdrop = !layout.compact && !hideBackdrops ? _backdropUrl : null;
     return RequestInitialFocus(
-      targetNode: _rows.isEmpty ? null : _firstCardFocus,
+      // Named while loading too, so the remote waits for the first card
+      // rather than landing on the home button.
+      targetNode: _loading || _rows.isNotEmpty ? _firstCardFocus : null,
       child: Scaffold(
         backgroundColor: AppColorScheme.background,
         body: Stack(

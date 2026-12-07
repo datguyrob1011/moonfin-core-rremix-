@@ -24,13 +24,14 @@ class GiftWrapPaper {
   static const peppermint = GiftWrapPaper(
     stripe: Color(0xFFC62828),
     ground: Color(0xFFFFF8EC),
-    panel: Color(0xFFFFFDF7),
+    // Deep red, not cream: Jellyfin logos are nearly all white.
+    panel: Color(0xFF7A1418),
     ribbon: Color(0xFF2E7D32),
-    nameColor: Color(0xFFB71C1C),
+    nameColor: Color(0xFFFFF8EC),
   );
 
   static const papers = [
-    // Peppermint: red candy stripes on cream.
+    // Peppermint: red candy stripes on cream around a deep red panel.
     peppermint,
     // Evergreen: green stripes with a gold bow.
     GiftWrapPaper(

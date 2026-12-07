@@ -58,7 +58,11 @@ class HolidayRow extends StatelessWidget {
       UserPreferences.cardFocusExpansion,
     );
     final imageHeight = cardWidth / cardAspectRatio;
-    final headroom = MediaCard.focusHeadroom(imageHeight, expansion: expansion);
+    // A focused card grows upward from the bottom of its artwork, so the
+    // whole of its growth, plus its ring, has to fit under the row's title.
+    final headroom =
+        MediaCard.focusHeadroom(imageHeight, expansion: expansion) +
+        MediaCard.focusRingOutset;
     final cardHeight = MediaCard.layoutHeight(
       context,
       width: cardWidth,
@@ -95,7 +99,7 @@ class HolidayRow extends StatelessWidget {
             clipBehavior: Clip.none,
             padding: EdgeInsets.fromLTRB(
               layout.sidePadding,
-              headroom / 2 + 8,
+              headroom + 6,
               layout.sidePadding,
               0,
             ),

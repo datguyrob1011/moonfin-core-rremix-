@@ -1,0 +1,68 @@
+{
+  "_note": "Made-up titles for the README and PR screenshots. Nothing here is a real film or show.",
+  "christmas_movies": [
+    {"id": "cm1", "name": "The Cocoa Detective", "year": 2019, "colors": ["#7a1e2c", "#2b0a10"]},
+    {"id": "cm2", "name": "North Pole Night Shift", "year": 2021, "colors": ["#16425b", "#081a26"]},
+    {"id": "cm3", "name": "Gingerbread Heist", "year": 2018, "colors": ["#9a5b2a", "#3a1d0b"]},
+    {"id": "cm4", "name": "Eight Tiny Engines", "year": 2015, "colors": ["#1f5e3a", "#0a2214"]},
+    {"id": "cm5", "name": "Mittens at Midnight", "year": 2022, "colors": ["#4b2a6b", "#170b24"]},
+    {"id": "cm6", "name": "A Very Frosty Fumble", "year": 2012, "colors": ["#2f6f8f", "#0d2533"]},
+    {"id": "cm7", "name": "Silver Bells Motel", "year": 2017, "colors": ["#5c5f66", "#1b1c1f"]},
+    {"id": "cm8", "name": "The Last Sleigh Out", "year": 2020, "colors": ["#a3342a", "#3b0f0b"]},
+    {"id": "cm9", "name": "Tinsel Town Tango", "year": 2016, "colors": ["#b08a2e", "#3d2e0a"]}
+  ],
+  "christmas_shows": [
+    {"id": "sh1", "name": "The Brightwoods", "colors": ["#1d4d3a", "#071a12"], "episodes": [
+      {"id": "sh1e1", "name": "The Ornament Incident", "season": 2, "number": 10, "year": 2014, "overview": "The Brightwoods host the street's party, and one heirloom ornament goes missing before the guests arrive."},
+      {"id": "sh1e2", "name": "Snow Day", "season": 3, "number": 9, "year": 2015, "overview": "A surprise snowstorm traps the whole family in the house with one working heater."},
+      {"id": "sh1e3", "name": "Secret Santa", "season": 5, "number": 11, "year": 2017, "overview": "Everyone draws a name, and nobody wants the one they got."},
+      {"id": "sh1e4", "name": "Home for the Holidays", "season": 6, "number": 10, "year": 2018, "overview": "The kids come home from college with news they have not told anyone yet."}
+    ]},
+    {"id": "sh2", "name": "Station 9", "colors": ["#8a2b23", "#2a0b08"], "episodes": [
+      {"id": "sh2e1", "name": "Christmas Eve Call", "season": 1, "number": 9, "year": 2019, "overview": "The crew works a double shift on the busiest night of the year."},
+      {"id": "sh2e2", "name": "Lights Out", "season": 3, "number": 8, "year": 2021, "overview": "A power cut across town turns a quiet holiday into a long night."}
+    ]},
+    {"id": "sh3", "name": "Kettle & Co.", "colors": ["#6b4a2b", "#22160b"], "episodes": [
+      {"id": "sh3e1", "name": "The Holiday Rush", "season": 2, "number": 8, "year": 2013, "overview": "The café takes on a catering order far bigger than its kitchen."},
+      {"id": "sh3e2", "name": "Twelve Cookies", "season": 4, "number": 9, "year": 2015, "overview": "A cookie swap turns competitive."}
+    ]},
+    {"id": "sh4", "name": "Maple Street", "colors": ["#3a3f7a", "#11132a"], "episodes": [
+      {"id": "sh4e1", "name": "Deck the Block", "season": 1, "number": 7, "year": 2010, "overview": "Two neighbours try to out-decorate each other."}
+    ]},
+    {"id": "sh5", "name": "Neon Valley", "colors": ["#6a1f5e", "#1f081b"], "episodes": [
+      {"id": "sh5e1", "name": "Midwinter", "season": 2, "number": 6, "year": 2023, "overview": "The valley's winter festival brings an unexpected visitor."}
+    ]}
+  ],
+  "horror": [
+    {"id": "hm1", "name": "Hollow Pines", "year": 2014, "colors": ["#2b3a2b", "#0a0f0a"]},
+    {"id": "hm2", "name": "The Quiet Floor", "year": 2019, "colors": ["#3b3b4f", "#0e0e16"]},
+    {"id": "hm3", "name": "Lantern Road", "year": 2011, "colors": ["#5a3b1e", "#1a1008"]},
+    {"id": "hm4", "name": "Under the Ice", "year": 2022, "colors": ["#1e4a5a", "#08161b"]},
+    {"id": "hm5", "name": "Visiting Hours", "year": 2017, "colors": ["#4f1e1e", "#160808"]},
+    {"id": "hm6", "name": "Static", "year": 2020, "colors": ["#474747", "#101010"]},
+    {"id": "hm7", "name": "The Orchard", "year": 2009, "colors": ["#4a5a1e", "#141a08"]},
+    {"id": "hm8", "name": "Last Light", "year": 2016, "colors": ["#5a4a1e", "#1a1508"]}
+  ],
+  "movies": [
+    {"id": "mv1", "name": "Harbor Lights", "year": 2024, "rating": "PG-13", "minutes": 118, "genres": ["Drama"], "colors": ["#1f4f7a", "#08182a"], "logo": true, "overview": "A lighthouse keeper's daughter comes home to a fishing town that is about to vote on its own future."},
+    {"id": "mv2", "name": "Paper Planes Over Lisbon", "year": 2021, "rating": "PG", "minutes": 104, "genres": ["Comedy"], "colors": ["#c26b2e", "#3a1a08"]},
+    {"id": "mv3", "name": "The Long Weekend", "year": 2019, "rating": "R", "minutes": 97, "genres": ["Comedy"], "colors": ["#2e8a6b", "#0a2a20"]},
+    {"id": "mv4", "name": "Altitude", "year": 2023, "rating": "PG-13", "minutes": 126, "genres": ["Action"], "colors": ["#5a6f8a", "#141c26"]},
+    {"id": "mv5", "name": "Small Hours", "year": 2018, "rating": "R", "minutes": 111, "genres": ["Drama"], "colors": ["#4a2a5a", "#160b1c"]},
+    {"id": "mv6", "name": "Copper Canyon", "year": 2016, "rating": "PG-13", "minutes": 132, "genres": ["Action"], "colors": ["#a0522d", "#2e170c"]},
+    {"id": "mv7", "name": "Second Draft", "year": 2022, "rating": "PG-13", "minutes": 99, "genres": ["Comedy"], "colors": ["#c9a227", "#3a2f0a"]},
+    {"id": "mv8", "name": "Glasshouse", "year": 2020, "rating": "R", "minutes": 108, "genres": ["Drama"], "colors": ["#3a7a7a", "#0f2424"]},
+    {"id": "mv9", "name": "Night Market", "year": 2024, "rating": "PG-13", "minutes": 115, "genres": ["Action"], "colors": ["#8a2b5a", "#28081a"]},
+    {"id": "mv10", "name": "Field Notes", "year": 2017, "rating": "PG", "minutes": 92, "genres": ["Drama"], "colors": ["#5a7a2b", "#18220b"]},
+    {"id": "mv11", "name": "Wrong Number", "year": 2023, "rating": "PG-13", "minutes": 101, "genres": ["Comedy"], "colors": ["#2b5a8a", "#0b1828"]},
+    {"id": "mv12", "name": "Red Line", "year": 2015, "rating": "R", "minutes": 121, "genres": ["Action"], "colors": ["#9a1e1e", "#2a0808"]}
+  ],
+  "continue_watching": [
+    {"id": "mv8", "percent": 42},
+    {"id": "mv4", "percent": 71},
+    {"id": "mv11", "percent": 18},
+    {"id": "mv6", "percent": 55}
+  ],
+  "recently_added": ["mv9", "mv1", "mv7", "mv4", "mv2", "mv12", "mv5", "mv10", "mv3"],
+  "because_you_watched": {"source": "mv5", "similar": ["mv8", "mv10", "mv1", "mv3", "mv11", "mv6", "mv2"]}
+}
