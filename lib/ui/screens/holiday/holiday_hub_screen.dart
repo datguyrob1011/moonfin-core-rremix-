@@ -16,7 +16,8 @@ import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/fullscreen_backdrop_switcher.dart';
 import 'holiday_hub_data.dart';
-import 'holiday_rows.dart';
+import '../landing/landing_rows.dart';
+import 'holiday_show_tile.dart';
 
 /// Fields the hub's cards and backdrops read.
 const holidayItemFields =
@@ -24,65 +25,6 @@ const holidayItemFields =
     'ParentIndexNumber,IndexNumber,ImageTags,BackdropImageTags,'
     'ParentBackdropItemId,ParentBackdropImageTags,SeriesPrimaryImageTag,'
     'ParentLogoItemId,ParentLogoImageTag,PrimaryImageAspectRatio';
-
-/// Opens the holiday hub for a seasonal library and the usual grid for every
-/// other one. The library's name is looked up once per session.
-class HolidayHubGate extends StatefulWidget {
-  final String libraryId;
-  final String? serverId;
-  final Widget fallback;
-
-  const HolidayHubGate({
-    super.key,
-    required this.libraryId,
-    required this.fallback,
-    this.serverId,
-  });
-
-  static final _names = <String, String>{};
-
-  @override
-  State<HolidayHubGate> createState() => _HolidayHubGateState();
-}
-
-class _HolidayHubGateState extends State<HolidayHubGate> {
-  String? _name;
-  bool _failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _name = HolidayHubGate._names[widget.libraryId];
-    if (_name == null) unawaited(_lookUp());
-  }
-
-  Future<void> _lookUp() async {
-    try {
-      final client = GetIt.instance<MediaServerClient>();
-      final data = await client.itemsApi.getItem(widget.libraryId, fields: '');
-      final name = data['Name'] as String? ?? '';
-      HolidayHubGate._names[widget.libraryId] = name;
-      if (mounted) setState(() => _name = name);
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final name = _name;
-    if (_failed) return widget.fallback;
-    if (name == null) {
-      return Scaffold(backgroundColor: AppColorScheme.background);
-    }
-    if (!isHolidayLibraryName(name)) return widget.fallback;
-    return HolidayHubScreen(
-      libraryId: widget.libraryId,
-      libraryName: name,
-      serverId: widget.serverId,
-    );
-  }
-}
 
 sealed class _HubRow {
   final String title;
@@ -307,7 +249,7 @@ class _HolidayHubScreenState extends State<HolidayHubScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final layout = HolidayLayout.of(context);
+    final layout = LandingLayout.of(context);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
     final backdrop = !layout.compact && !hideBackdrops ? _backdropUrl : null;
     return RequestInitialFocus(
@@ -358,7 +300,7 @@ class _HolidayHubScreenState extends State<HolidayHubScreen> {
     );
   }
 
-  Widget _header(HolidayLayout layout) {
+  Widget _header(LandingLayout layout) {
     final muted = AppColorScheme.onSurface.withValues(alpha: 0.7);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -411,7 +353,7 @@ class _HolidayHubScreenState extends State<HolidayHubScreen> {
     );
   }
 
-  Widget _body(HolidayLayout layout) {
+  Widget _body(LandingLayout layout) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -441,12 +383,12 @@ class _HolidayHubScreenState extends State<HolidayHubScreen> {
         final row = _rows[rowIndex];
         final first = rowIndex == 0;
         return switch (row) {
-          _PosterRow(:final items) => HolidayRow(
+          _PosterRow(:final items) => LandingRow(
             title: row.title,
             itemCount: items.length,
             cardWidth: layout.posterWidth,
             cardAspectRatio: 2 / 3,
-            itemBuilder: (context, i) => HolidayPosterCard(
+            itemBuilder: (context, i) => LandingPosterCard(
               item: items[i],
               imageApi: _client.imageApi,
               width: layout.posterWidth,
@@ -454,7 +396,7 @@ class _HolidayHubScreenState extends State<HolidayHubScreen> {
               onFocus: () => _showBackdropFor(items[i]),
             ),
           ),
-          _ShowRow(:final collectionId, :final shows) => HolidayRow(
+          _ShowRow(:final collectionId, :final shows) => LandingRow(
             title: row.title,
             itemCount: shows.length,
             cardWidth: layout.showTileWidth,

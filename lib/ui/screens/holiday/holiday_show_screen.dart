@@ -18,7 +18,7 @@ import '../../widgets/media_card.dart';
 import 'gift_wrap_frame.dart';
 import 'holiday_hub_data.dart';
 import 'holiday_hub_screen.dart' show holidayItemFields;
-import 'holiday_rows.dart';
+import '../landing/landing_rows.dart';
 
 /// One show's holiday page: its backdrop and logo over a row of just the
 /// episodes the collection holds for it. Each episode opens itself.
@@ -108,7 +108,7 @@ class _HolidayShowScreenState extends State<HolidayShowScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final layout = HolidayLayout.of(context);
+    final layout = LandingLayout.of(context);
     final show = _show;
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
     final backdropUrl = show?.backdropItemId == null || hideBackdrops
@@ -155,7 +155,7 @@ class _HolidayShowScreenState extends State<HolidayShowScreen> {
     );
   }
 
-  Widget _content(HolidayLayout layout) {
+  Widget _content(LandingLayout layout) {
     final back = Padding(
       padding: EdgeInsets.fromLTRB(
         layout.sidePadding,
@@ -228,7 +228,7 @@ class _HolidayShowScreenState extends State<HolidayShowScreen> {
             ),
           ),
         ),
-        HolidayRow(
+        LandingRow(
           title:
               '${show.seriesName} ${holidayWordFor(_collectionName)} Episodes',
           itemCount: show.episodes.length,
@@ -264,7 +264,7 @@ class _HolidayShowScreenState extends State<HolidayShowScreen> {
     );
   }
 
-  Widget _episodeCard(AggregatedItem episode, int index, HolidayLayout layout) {
+  Widget _episodeCard(AggregatedItem episode, int index, LandingLayout layout) {
     final tag = episode.primaryImageTag;
     final number = episodeNumberLabel(episode);
     final year = episode.productionYear;

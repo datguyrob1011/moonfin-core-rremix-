@@ -39,7 +39,7 @@ import '../screens/browse/library_browse_screen.dart';
 import '../screens/browse/library_genres_screen.dart';
 import '../screens/browse/library_letters_screen.dart';
 import '../screens/browse/library_suggestions_screen.dart';
-import '../screens/holiday/holiday_hub_screen.dart';
+import '../screens/landing/library_landing_gate.dart';
 import '../screens/holiday/holiday_show_screen.dart';
 import '../screens/browse/book_category_screen.dart';
 import '../screens/browse/book_library_screen.dart';
@@ -386,12 +386,12 @@ final appRouter = GoRouter(
           includeItemTypes: includeItemTypes,
           favoritesOnly: favoritesOnly,
         );
-        // Fork: a seasonal library opens the holiday hub unless the grid was
-        // asked for.
+        // Fork: seasonal and movie libraries open a landing page unless the grid
+        // was asked for.
         if (includeItemTypes == null &&
             !favoritesOnly &&
             state.uri.queryParameters['view'] != 'all') {
-          return HolidayHubGate(
+          return LibraryLandingGate(
             libraryId: libraryId,
             serverId: state.uri.queryParameters['serverId'],
             fallback: grid,

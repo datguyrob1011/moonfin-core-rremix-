@@ -27,6 +27,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_hub_screen.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_show_screen.dart';
+import 'package:moonfin/ui/screens/landing/movies_home_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -426,5 +427,20 @@ void main() {
       const HolidayShowScreen(collectionId: 'cep', seriesId: 'sh1'),
     );
     await save(tester, 'holiday-show');
+  });
+
+  testWidgets('movies home', (tester) async {
+    await render(
+      tester,
+      const MoviesHomeScreen(libraryId: 'movies', libraryName: 'Movies'),
+    );
+    await save(tester, 'movies-home');
+    // Walk the remote down from Play into the rows, like on the TV.
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    await settleImages(tester);
+    await save(tester, 'movies-home-rows');
   });
 }
