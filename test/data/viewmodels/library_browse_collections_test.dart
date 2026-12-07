@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/services/collection_nesting.dart';
+import 'package:moonfin/data/services/collection_visibility.dart';
 import 'package:moonfin/data/viewmodels/library_browse_view_model.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
@@ -100,11 +101,33 @@ class _CollectionsApi implements ItemsApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// The user's display preferences on the server, one entry per id.
+class _DisplayPrefs implements DisplayPreferencesApi {
+  final saved = <String, DisplayPreferences>{};
+
+  @override
+  Future<DisplayPreferences> getDisplayPreferences(
+    String id, {
+    String? client,
+  }) async => saved[id] ?? DisplayPreferences(id: id);
+
+  @override
+  Future<void> saveDisplayPreferences(
+    String id,
+    DisplayPreferences prefs, {
+    String? client,
+  }) async => saved[id] = prefs;
+}
+
 class _FakeClient implements MediaServerClient {
-  _FakeClient(this.itemsApi);
+  _FakeClient(this.itemsApi, [DisplayPreferencesApi? displayPrefs])
+    : displayPreferencesApi = displayPrefs ?? _DisplayPrefs();
 
   @override
   final ItemsApi itemsApi;
+
+  @override
+  final DisplayPreferencesApi displayPreferencesApi;
 
   @override
   ServerType get serverType => ServerType.jellyfin;
@@ -124,13 +147,16 @@ class _FakeMdbListRepository implements MdbListRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<LibraryBrowseViewModel> _viewModel(_CollectionsApi api) async {
+Future<LibraryBrowseViewModel> _viewModel(
+  _CollectionsApi api, [
+  _DisplayPrefs? displayPrefs,
+]) async {
   SharedPreferences.setMockInitialValues(<String, Object>{});
   final store = PreferenceStore();
   await store.init();
   return LibraryBrowseViewModel(
     libraryId: 'collections',
-    client: _FakeClient(api),
+    client: _FakeClient(api, displayPrefs),
     prefs: UserPreferences(store),
     mdbListRepository: _FakeMdbListRepository(),
   );
@@ -144,7 +170,10 @@ const _holidayTree = <String, List<String>>{
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(CollectionNesting.clearCache);
+  setUp(() {
+    CollectionNesting.clearCache();
+    CollectionVisibilityStore.instance.clearCache();
+  });
 
   test('only top-level collections show, with Holiday first', () async {
     final api = _CollectionsApi([
@@ -230,5 +259,139 @@ void main() {
     );
     expect(layout.nestedIds, {'n'});
     expect(layout.pinned.map((p) => p['Id']), ['h']);
+  });
+
+  group('pins and hides made in the app', () {
+    _CollectionsApi library() => _CollectionsApi([
+      'Avengers',
+      'Bluey Christmas',
+      'Christmas',
+      'Christmas Movies',
+      'Christmas Shows',
+      'Easter Episodes',
+      'Holiday',
+      'Iron Man',
+      'Star Wars',
+      'The Office Christmas',
+    ], _holidayTree);
+
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    Map<String, String> saved(_DisplayPrefs prefs) =>
+        prefs.saved[CollectionVisibilityStore.prefsId]!.customPrefs;
+
+    test('a pin goes after Holiday and is saved to the server', () async {
+      final prefs = _DisplayPrefs();
+      final vm = await _viewModel(library(), prefs);
+      addTearDown(vm.dispose);
+      await vm.load();
+
+      await vm.setCollectionPinned('Star Wars', true);
+      await settle();
+      await vm.load();
+
+      expect(saved(prefs)['pinnedCollections'], 'Holiday,Star Wars');
+      expect(vm.items.map((i) => i.id), [
+        'Holiday',
+        'Star Wars',
+        'Avengers',
+        'Iron Man',
+      ]);
+      expect(vm.isCollectionPinned('Star Wars'), isTrue);
+    });
+
+    test('unpinning Holiday leaves the alphabet alone', () async {
+      final prefs = _DisplayPrefs();
+      final vm = await _viewModel(library(), prefs);
+      addTearDown(vm.dispose);
+      await vm.load();
+
+      await vm.setCollectionPinned('Holiday', false);
+      await settle();
+      await vm.load();
+
+      expect(saved(prefs)['pinnedCollections'], '');
+      expect(vm.items.map((i) => i.id), [
+        'Avengers',
+        'Holiday',
+        'Iron Man',
+        'Star Wars',
+      ]);
+    });
+
+    test('a hidden collection drops out until hidden ones are shown', () async {
+      final prefs = _DisplayPrefs();
+      final vm = await _viewModel(library(), prefs);
+      addTearDown(vm.dispose);
+      await vm.load();
+
+      await vm.setCollectionHidden('Iron Man', true);
+      await settle();
+      await vm.load();
+      expect(vm.items.map((i) => i.id), ['Holiday', 'Avengers', 'Star Wars']);
+      expect(vm.totalCount, 3);
+
+      await vm.setShowHiddenCollections(true);
+      expect(vm.items.map((i) => i.id), [
+        'Holiday',
+        'Avengers',
+        'Iron Man',
+        'Star Wars',
+      ]);
+      expect(vm.isCollectionHidden('Iron Man'), isTrue);
+    });
+
+    test('hiding a pinned collection unpins it', () async {
+      final prefs = _DisplayPrefs();
+      final vm = await _viewModel(library(), prefs);
+      addTearDown(vm.dispose);
+      await vm.load();
+
+      await vm.setCollectionPinned('Avengers', true);
+      await vm.setCollectionHidden('Avengers', true);
+      await settle();
+      await vm.load();
+
+      expect(saved(prefs)['pinnedCollections'], 'Holiday');
+      expect(saved(prefs)['hiddenCollections'], 'Avengers');
+      expect(vm.items.map((i) => i.id), ['Holiday', 'Iron Man', 'Star Wars']);
+    });
+
+    test('a pinned nested collection leads without opening its parent', () async {
+      final prefs = _DisplayPrefs();
+      final vm = await _viewModel(library(), prefs);
+      addTearDown(vm.dispose);
+      await vm.load();
+
+      await vm.setCollectionPinned('Christmas Movies', true);
+      await settle();
+      await vm.load();
+
+      final ids = vm.items.map((i) => i.id).toList();
+      expect(ids.take(2), ['Holiday', 'Christmas Movies']);
+      expect(ids.where((id) => id == 'Christmas Movies'), hasLength(1));
+      expect(ids, isNot(contains('Christmas')));
+    });
+
+    test('choices saved by another device are read back', () async {
+      final prefs = _DisplayPrefs()
+        ..saved[CollectionVisibilityStore.prefsId] = const DisplayPreferences(
+          id: CollectionVisibilityStore.prefsId,
+          customPrefs: {
+            'pinnedCollections': 'Star Wars',
+            'hiddenCollections': 'Avengers',
+            'imageType': 'poster',
+          },
+        );
+      final vm = await _viewModel(library(), prefs);
+      addTearDown(vm.dispose);
+      await vm.load();
+
+      expect(vm.items.map((i) => i.id), ['Star Wars', 'Holiday', 'Iron Man']);
+
+      await vm.setCollectionPinned('Iron Man', true);
+      expect(saved(prefs)['imageType'], 'poster');
+      expect(saved(prefs)['pinnedCollections'], 'Star Wars,Iron Man');
+    });
   });
 }

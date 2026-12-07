@@ -20207,4 +20207,23 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get shufflePickLoadFailed =>
       'No s\'ha pogut carregar des del servidor.';
+
+  @override
+  String get contextMenuPinCollection => 'Pin to Top';
+
+  @override
+  String get contextMenuUnpinCollection => 'Unpin from Top';
+
+  @override
+  String get contextMenuHideCollection => 'Hide from Collections';
+
+  @override
+  String get contextMenuShowCollection => 'Show in Collections';
+
+  @override
+  String get showHiddenCollections => 'Show hidden collections';
+
+  @override
+  String get collectionVisibilitySaveFailed =>
+      'Couldn\'t save that to your server.';
 }

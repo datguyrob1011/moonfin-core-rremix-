@@ -12,6 +12,8 @@ import 'package:server_core/server_core.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 
+import '../../../data/services/collection_visibility.dart';
+import '../../../data/services/pinned_collection_rows.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/aggregated_library.dart';
 import '../../../data/models/home_row.dart';
@@ -322,7 +324,12 @@ class HomeViewModel extends ChangeNotifier {
        _mediaBarViewModel = mediaBarViewModel,
        _multiServerRepo = multiServerRepo,
        _cacheStore = cacheStore ?? HomeRowCacheStore(),
-       _ownerUserId = client.userId ?? '';
+       _ownerUserId = client.userId ?? '' {
+    CollectionVisibilityStore.instance.addListener(_onCollectionPinsChanged);
+  }
+
+  /// A pin or hide changes which collection rows Home shows.
+  void _onCollectionPinsChanged() => unawaited(refresh());
 
   /// Whether a section whose load threw keeps what is already on screen.
   ///
@@ -424,7 +431,7 @@ class HomeViewModel extends ChangeNotifier {
 
       final activeConfigs = _prefs.activeHomeSectionConfigs;
       final fallbackUsed = activeConfigs.isEmpty;
-      final configs = fallbackUsed
+      final baseConfigs = fallbackUsed
           ? const [
               HomeSectionConfig(
                 type: HomeSectionType.resume,
@@ -443,6 +450,16 @@ class HomeViewModel extends ChangeNotifier {
               ),
             ]
           : activeConfigs;
+      // Kids Mode keeps to its own rows, so pinned collections stay off it.
+      final pinnedSections =
+          _isOffline || _prefs.get(UserPreferences.kidsModeEnabled)
+          ? const <HomeSectionConfig>[]
+          : await PinnedCollectionRows.sectionsFor(
+              _client,
+              pinnedNames: _prefs.get(UserPreferences.pinnedCollectionNames),
+            );
+      final pinnedRowIds = {for (final c in pinnedSections) c.stableId};
+      final configs = PinnedCollectionRows.insert(baseConfigs, pinnedSections);
       _otherServerRows = await _findOtherServerRows(configs);
       _otherSavedServers = otherSavedServerAddresses(_serverId);
       final showFavoritesRows = _prefs.get(
@@ -480,6 +497,7 @@ class HomeViewModel extends ChangeNotifier {
                 _belongsToThisServer(c) &&
                 (showFavoritesRows || !_isFavoriteSectionType(c.type)) &&
                 (showCollectionsRows ||
+                    pinnedRowIds.contains(c.stableId) ||
                     !((c.isBuiltin && _isCollectionsSectionType(c.type)) ||
                         (c.isPluginDynamic &&
                             c.pluginSource ==
@@ -3747,6 +3765,9 @@ class HomeViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _watchingNowTimer?.cancel();
+    CollectionVisibilityStore.instance.removeListener(
+      _onCollectionPinsChanged,
+    );
     super.dispose();
   }
 

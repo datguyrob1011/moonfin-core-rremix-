@@ -34120,6 +34120,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load from the server.'**
   String get shufflePickLoadFailed;
+
+  /// Collection menu: keeps this collection first in Collections and gives it a row on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to Top'**
+  String get contextMenuPinCollection;
+
+  /// Collection menu: undoes Pin to Top
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from Top'**
+  String get contextMenuUnpinCollection;
+
+  /// Collection menu: leaves this collection out of the Collections library
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from Collections'**
+  String get contextMenuHideCollection;
+
+  /// Collection menu: undoes Hide from Collections
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Collections'**
+  String get contextMenuShowCollection;
+
+  /// Collections library settings: shows collections the user hid
+  ///
+  /// In en, this message translates to:
+  /// **'Show hidden collections'**
+  String get showHiddenCollections;
+
+  /// Shown when a collection's pin or hide can't be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that to your server.'**
+  String get collectionVisibilitySaveFailed;
 }
 
 class _AppLocalizationsDelegate
