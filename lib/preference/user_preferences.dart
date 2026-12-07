@@ -2679,6 +2679,13 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: true,
   );
 
+  /// Collections shown first in a Collections library, by name, before the
+  /// rest in the chosen sort. Collections nested in another are hidden there.
+  static final pinnedCollectionNames = Preference<List<String>>(
+    key: 'pref_pinned_collection_names',
+    defaultValue: const ['Holiday'],
+  );
+
   static final groupItemsIntoCollections = Preference(
     key: 'pref_group_items_into_collections',
     defaultValue: false,

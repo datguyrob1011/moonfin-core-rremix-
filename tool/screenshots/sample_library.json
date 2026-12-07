@@ -64,5 +64,23 @@
     {"id": "mv6", "percent": 55}
   ],
   "recently_added": ["mv9", "mv1", "mv7", "mv4", "mv2", "mv12", "mv5", "mv10", "mv3"],
-  "because_you_watched": {"source": "mv5", "similar": ["mv8", "mv10", "mv1", "mv3", "mv11", "mv6", "mv2"]}
+  "because_you_watched": {"source": "mv5", "similar": ["mv8", "mv10", "mv1", "mv3", "mv11", "mv6", "mv2"]},
+  "collections": [
+    {"id": "col_holiday", "name": "Holiday", "colors": ["#8a1c2b", "#2a070c"], "children": ["col_christmas", "col_halloween", "col_thanksgiving"]},
+    {"id": "col_christmas", "name": "Christmas", "colors": ["#1d6b3a", "#062312"], "children": ["col_xmas_movies", "col_xmas_shows", "col_brightwoods", "col_station9"]},
+    {"id": "col_xmas_movies", "name": "Christmas Movies", "colors": ["#a8322d", "#2b0a08"], "children": []},
+    {"id": "col_xmas_shows", "name": "Christmas Shows", "colors": ["#2f5d8a", "#0a1a2b"], "children": []},
+    {"id": "col_brightwoods", "name": "The Brightwoods Holidays", "colors": ["#7a5a1f", "#2a1d08"], "children": []},
+    {"id": "col_station9", "name": "Station 9 Holidays", "colors": ["#4a2f7a", "#140a2b"], "children": []},
+    {"id": "col_halloween", "name": "Halloween", "colors": ["#c2611a", "#2b1206"], "children": []},
+    {"id": "col_thanksgiving", "name": "Thanksgiving", "colors": ["#9a6b23", "#2b1d08"], "children": []},
+    {"id": "col_altitude", "name": "Altitude Collection", "colors": ["#3d6f8f", "#0b1d29"], "children": []},
+    {"id": "col_copper", "name": "Copper Canyon Trilogy", "colors": ["#a4562c", "#2b1409"], "children": []},
+    {"id": "col_harbor", "name": "Harbor Lights Saga", "colors": ["#1f4f7a", "#08182a"], "children": []},
+    {"id": "col_market", "name": "Night Market Duology", "colors": ["#7a1f5c", "#2a081e"], "children": []},
+    {"id": "col_planes", "name": "Paper Planes Series", "colors": ["#4f7a8f", "#11222b"], "children": []},
+    {"id": "col_redline", "name": "Red Line Collection", "colors": ["#8f2323", "#2b0808"], "children": []},
+    {"id": "col_hours", "name": "Small Hours Anthology", "colors": ["#3b3f7a", "#0d0f2b"], "children": []},
+    {"id": "col_wrong", "name": "Wrong Number Files", "colors": ["#5a7a1f", "#1a2408"], "children": []}
+  ]
 }
