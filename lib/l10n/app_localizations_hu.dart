@@ -6229,6 +6229,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült letölteni a frissítést. Kérlek, próbáld újra.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Kiadások oldalának megnyitása';
 
   @override

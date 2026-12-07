@@ -6180,6 +6180,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'अद्यतन डाउनलोड विफल रहा. कृपया पुन: प्रयास करें।';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'रिलीज़ पेज खोलें';
 
   @override

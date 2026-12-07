@@ -6220,6 +6220,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Uppdateringsnedladdningen misslyckades. Försök igen.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Öppna versionssidan';
 
   @override

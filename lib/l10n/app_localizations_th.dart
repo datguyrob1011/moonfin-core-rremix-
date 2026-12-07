@@ -6158,6 +6158,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'การดาวน์โหลดอัปเดตล้มเหลว โปรดลองอีกครั้ง';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'เปิดหน้าการเผยแพร่';
 
   @override

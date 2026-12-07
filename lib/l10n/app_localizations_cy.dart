@@ -6216,6 +6216,10 @@ class AppLocalizationsCy extends AppLocalizations {
       'Wedi methu lawrlwytho\'r diweddariad. Ceisiwch eto.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Tudalen Rhyddhau Agored';
 
   @override

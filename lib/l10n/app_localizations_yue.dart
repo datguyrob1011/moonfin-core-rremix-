@@ -6073,6 +6073,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get updateDownloadFailed => '更新下載失敗。請再試一次。';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => '開啟發布頁面';
 
   @override

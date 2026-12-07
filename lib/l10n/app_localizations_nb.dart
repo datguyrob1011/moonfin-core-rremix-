@@ -6184,6 +6184,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Nedlasting av oppdatering mislyktes. Vennligst prøv igjen.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Åpne utgivelsessiden';
 
   @override

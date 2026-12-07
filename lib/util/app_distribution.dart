@@ -37,6 +37,22 @@ class AppDistribution {
   static const _raw =
       String.fromEnvironment('DISTRIBUTION_CHANNEL');
 
+  /// Address of a private update feed, set with
+  /// `--dart-define=UPDATE_FEED_URL=<url>` on a sideload APK build. When set,
+  /// update checks read this small JSON file instead of Moonfin's GitHub
+  /// releases, so a personal build can update from a server at home:
+  ///
+  ///   {"version": "3.1.1-rr.2", "build": 30000167, "apk": "moonfin.apk"}
+  ///
+  /// `build` is compared with the installed versionCode, and `apk` may be
+  /// relative to the feed's own address.
+  static const updateFeedUrl = String.fromEnvironment('UPDATE_FEED_URL');
+
+  /// Whether this build updates from [updateFeedUrl] and installs the APK
+  /// itself, which a TV with no browser needs.
+  static bool get usesPrivateUpdateFeed =>
+      updateFeedUrl.isNotEmpty && channel == DistributionChannel.apk;
+
   static DistributionChannel get channel {
     switch (_raw.toLowerCase().trim()) {
       case 'apk':

@@ -6263,6 +6263,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le téléchargement de la mise à jour a échoué. Veuillez réessayer.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Page des versions ouvertes';
 
   @override

@@ -6191,6 +6191,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Pengunduhan pembaruan gagal. Silakan coba lagi.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Buka Halaman Rilis';
 
   @override

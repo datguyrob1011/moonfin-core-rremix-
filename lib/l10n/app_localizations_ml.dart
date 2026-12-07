@@ -6216,6 +6216,10 @@ class AppLocalizationsMl extends AppLocalizations {
       'അപ്‌ഡേറ്റ് ഡൗൺലോഡ് പരാജയപ്പെട്ടു. ദയവായി വീണ്ടും ശ്രമിക്കുക.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'റിലീസുകളുടെ പേജ് തുറക്കുക';
 
   @override

@@ -6208,6 +6208,10 @@ class AppLocalizationsBe extends AppLocalizations {
       'Памылка спампоўкі абнаўлення. Калі ласка, паспрабуйце яшчэ раз.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Адкрыць старонку выпускаў';
 
   @override

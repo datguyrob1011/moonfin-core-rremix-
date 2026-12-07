@@ -10900,6 +10900,12 @@ abstract class AppLocalizations {
   /// **'Update download failed. Please try again.'**
   String get updateDownloadFailed;
 
+  /// Shown after opening Android's install-unknown-apps setting, which the app needs before it can install an update it downloaded
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Moonfin to install apps, then choose Download again.'**
+  String get updateAllowInstallApps;
+
   /// Option to open the GitHub releases page in a browser (Linux)
   ///
   /// In en, this message translates to:

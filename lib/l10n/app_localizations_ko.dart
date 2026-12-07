@@ -6056,6 +6056,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updateDownloadFailed => '업데이트 다운로드에 실패했습니다. 다시 시도해 주세요.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => '릴리스 페이지 열기';
 
   @override

@@ -6210,6 +6210,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Atjaunināšanas lejupielāde neizdevās. Lūdzu, mēģiniet vēlreiz.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Atveriet laidienu lapu';
 
   @override

@@ -6202,6 +6202,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Güncelleme indirme işlemi başarısız oldu. Lütfen tekrar deneyin.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Sürümler Sayfasını Aç';
 
   @override

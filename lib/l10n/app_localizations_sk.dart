@@ -6209,6 +6209,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Sťahovanie aktualizácie zlyhalo. Skúste to znova.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Otvorte stránku vydaní';
 
   @override

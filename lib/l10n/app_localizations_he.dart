@@ -6148,6 +6148,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get updateDownloadFailed => 'הורדת העדכון נכשלה. אנא נסה שוב.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'פתח את דף הפרסומים';
 
   @override

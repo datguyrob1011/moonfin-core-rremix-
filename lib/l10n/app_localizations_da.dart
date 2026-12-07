@@ -6187,6 +6187,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Download af opdatering mislykkedes. Prøv venligst igen.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Åbn udgivelsessiden';
 
   @override

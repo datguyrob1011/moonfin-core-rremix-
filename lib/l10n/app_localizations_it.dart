@@ -6227,6 +6227,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Download dell\'aggiornamento non riuscito. Per favore riprova.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Apri la pagina delle versioni';
 
   @override

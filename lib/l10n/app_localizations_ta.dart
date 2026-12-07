@@ -6218,6 +6218,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'புதுப்பித்தல் பதிவிறக்கம் தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'வெளியீடுகள் பக்கத்தைத் திறக்கவும்';
 
   @override

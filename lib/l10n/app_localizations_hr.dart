@@ -6301,6 +6301,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Preuzimanje ažuriranja nije uspjelo. Molimo pokušajte ponovo.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Otvori stranicu s izdanjima';
 
   @override

@@ -6192,6 +6192,10 @@ class AppLocalizationsAf extends AppLocalizations {
       'Kon nie opdateer aflaai nie. Probeer asseblief weer.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Maak vrystellingsbladsy oop';
 
   @override

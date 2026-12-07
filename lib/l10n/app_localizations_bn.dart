@@ -6182,6 +6182,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপডেট ডাউনলোড ব্যর্থ হয়েছে. আবার চেষ্টা করুন.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'রিলিজ পৃষ্ঠা খুলুন';
 
   @override

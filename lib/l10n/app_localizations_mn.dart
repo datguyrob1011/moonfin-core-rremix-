@@ -6196,6 +6196,10 @@ class AppLocalizationsMn extends AppLocalizations {
       'Шинэчлэлтийг татаж чадсангүй. Дахин оролдоно уу.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Хувилбарын хуудсыг нээнэ үү';
 
   @override

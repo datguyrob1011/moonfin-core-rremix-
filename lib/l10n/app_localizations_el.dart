@@ -6237,6 +6237,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η λήψη της ενημέρωσης απέτυχε. Δοκιμάστε ξανά.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Ανοίξτε τη σελίδα εκδόσεων';
 
   @override

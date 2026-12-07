@@ -6185,6 +6185,10 @@ class AppLocalizationsSi extends AppLocalizations {
       'යාවත්කාලීන බාගැනීම අසාර්ථක විය. කරුණාකර නැවත උත්සාහ කරන්න.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'නිකුතු පිටුව විවෘත කරන්න';
 
   @override

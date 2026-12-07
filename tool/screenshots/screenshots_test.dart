@@ -1,3 +1,4 @@
+import 'dart:async';
 // Renders the README and pull request screenshots from the app's real
 // widgets, fed a made-up library (sample_library.json) and placeholder art
 // drawn by make_art.py. No server, account or real artwork is involved.
@@ -25,6 +26,8 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/data/services/app_update_service.dart';
+import 'package:moonfin/ui/widgets/app_update_dialog.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_hub_screen.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_show_screen.dart';
 import 'package:moonfin/ui/screens/landing/movies_home_screen.dart';
@@ -442,5 +445,29 @@ void main() {
     }
     await settleImages(tester);
     await save(tester, 'movies-home-rows');
+  });
+
+  testWidgets('update offer on the TV', (tester) async {
+    await render(
+      tester,
+      const MoviesHomeScreen(libraryId: 'movies', libraryName: 'Movies'),
+    );
+    final context = tester.element(find.byType(MoviesHomeScreen));
+    unawaited(
+      showAppUpdateDialog(
+        context,
+        DesktopUpdateInfo(
+          version: '3.1.1-rr.12',
+          downloadUri: Uri.parse('http://home.example/moonfin/moonfin-remix.apk'),
+          releaseNotesUrl: 'http://home.example/moonfin/version.json',
+          installsInApp: true,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await save(tester, 'update-dialog-tv');
+    Navigator.of(context, rootNavigator: true).pop();
+    await tester.pump(const Duration(seconds: 1));
   });
 }
