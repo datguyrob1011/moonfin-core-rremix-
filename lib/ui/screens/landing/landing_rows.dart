@@ -5,21 +5,19 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart' hide ImageType;
 
 import '../../../data/models/aggregated_item.dart';
-import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/media_card.dart';
-import 'gift_wrap_frame.dart';
-import 'holiday_hub_data.dart';
 
-/// Layout shared by the hub and a show's page.
-class HolidayLayout {
+/// Fork: layout shared by the landing pages (the holiday hub, a show's
+/// holiday page and the Movies home).
+class LandingLayout {
   final bool compact;
 
-  const HolidayLayout(this.compact);
+  const LandingLayout(this.compact);
 
-  factory HolidayLayout.of(BuildContext context) => HolidayLayout(
+  factory LandingLayout.of(BuildContext context) => LandingLayout(
     !PlatformDetection.isTV &&
         (PlatformDetection.useMobileUi ||
             MediaQuery.sizeOf(context).width < 600),
@@ -33,7 +31,7 @@ class HolidayLayout {
 }
 
 /// A titled horizontal row of cards.
-class HolidayRow extends StatelessWidget {
+class LandingRow extends StatelessWidget {
   final String title;
   final int itemCount;
   final double cardWidth;
@@ -41,7 +39,7 @@ class HolidayRow extends StatelessWidget {
   final bool hasSubtitle;
   final IndexedWidgetBuilder itemBuilder;
 
-  const HolidayRow({
+  const LandingRow({
     super.key,
     required this.title,
     required this.itemCount,
@@ -53,7 +51,7 @@ class HolidayRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layout = HolidayLayout.of(context);
+    final layout = LandingLayout.of(context);
     final expansion = GetIt.instance<UserPreferences>().get(
       UserPreferences.cardFocusExpansion,
     );
@@ -113,19 +111,19 @@ class HolidayRow extends StatelessWidget {
   }
 }
 
-Color? _focusColor() => Color(
+Color landingFocusColor() => Color(
   GetIt.instance<UserPreferences>().get(UserPreferences.focusColor).colorValue,
 );
 
-/// A movie or show poster on the hub. Opens the item.
-class HolidayPosterCard extends StatelessWidget {
+/// A movie or show poster on a landing page. Opens the item.
+class LandingPosterCard extends StatelessWidget {
   final AggregatedItem item;
   final ImageApi imageApi;
   final double width;
   final FocusNode? focusNode;
   final VoidCallback? onFocus;
 
-  const HolidayPosterCard({
+  const LandingPosterCard({
     super.key,
     required this.item,
     required this.imageApi,
@@ -147,7 +145,7 @@ class HolidayPosterCard extends StatelessWidget {
       width: width,
       aspectRatio: 2 / 3,
       itemType: item.type,
-      focusColor: _focusColor(),
+      focusColor: landingFocusColor(),
       cardFocusExpansion: prefs.get(UserPreferences.cardFocusExpansion),
       isFavorite: item.isFavorite,
       isPlayed: item.isPlayed,
@@ -167,71 +165,62 @@ class HolidayPosterCard extends StatelessWidget {
   }
 }
 
-/// A show wrapped as a present. Opens the show's holiday page.
-class HolidayShowTile extends StatelessWidget {
-  final HolidayShow show;
-  final String collectionId;
-  final String collectionName;
+/// A wide card for Continue Watching: the item's backdrop or thumb with its
+/// progress bar. Opens the item.
+class LandingWideCard extends StatelessWidget {
+  final AggregatedItem item;
   final ImageApi imageApi;
-  final int index;
   final double width;
-  final String? serverId;
   final FocusNode? focusNode;
   final VoidCallback? onFocus;
 
-  const HolidayShowTile({
+  const LandingWideCard({
     super.key,
-    required this.show,
-    required this.collectionId,
-    required this.collectionName,
+    required this.item,
     required this.imageApi,
-    required this.index,
     required this.width,
-    this.serverId,
     this.focusNode,
     this.onFocus,
   });
 
+  String? _imageUrl() {
+    final thumb = item.thumbImageTag;
+    if (thumb != null) {
+      return imageApi.getThumbImageUrl(item.id, maxWidth: 640, tag: thumb);
+    }
+    final backdrops = item.backdropImageTags;
+    if (backdrops.isNotEmpty) {
+      return imageApi.getBackdropImageUrl(
+        item.id,
+        maxWidth: 640,
+        tag: backdrops.first,
+      );
+    }
+    final primary = item.primaryImageTag;
+    if (primary != null) {
+      return imageApi.getPrimaryImageUrl(item.id, maxWidth: 640, tag: primary);
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final prefs = GetIt.instance<UserPreferences>();
-    final count = show.episodes.length;
-    final logoUrl = show.logoItemId == null
-        ? null
-        : imageApi.getLogoImageUrl(
-            show.logoItemId!,
-            maxWidth: 600,
-            tag: show.logoTag,
-          );
     return MediaCard(
-      title: show.seriesName,
-      subtitle:
-          '$count ${holidayWordFor(collectionName)} '
-          '${count == 1 ? 'episode' : 'episodes'}',
+      title: item.name,
+      subtitle: item.productionYear?.toString(),
+      imageUrl: _imageUrl(),
       width: width,
       aspectRatio: 16 / 9,
-      itemType: 'Series',
-      focusColor: _focusColor(),
+      itemType: item.type,
+      focusColor: landingFocusColor(),
       cardFocusExpansion: prefs.get(UserPreferences.cardFocusExpansion),
-      watchedBehavior: WatchedIndicatorBehavior.never,
+      playedPercentage: item.playedPercentage,
+      watchedBehavior: prefs.get(UserPreferences.watchedIndicatorBehavior),
       focusNode: focusNode,
       onFocus: onFocus,
-      imageOverlays: [
-        Positioned.fill(
-          child: GiftWrapFrame(
-            paper: GiftWrapPaper.forIndex(index),
-            logoUrl: logoUrl,
-            name: show.seriesName,
-          ),
-        ),
-      ],
-      onTap: () => context.push(
-        Destinations.holidayShowOf(
-          collectionId,
-          show.seriesId,
-          serverId: serverId,
-        ),
-      ),
+      onTap: () =>
+          context.push(Destinations.item(item.id, serverId: item.serverId)),
     );
   }
 }
