@@ -180,6 +180,7 @@ class Destinations {
     List<String>? includeItemTypes,
     bool favorites = false,
     String? serverId,
+    bool gridView = false,
   }) {
     final base = '/library/$libraryId';
     final params = <String>[];
@@ -188,6 +189,8 @@ class Destinations {
       params.add('types=$types');
     }
     if (favorites) params.add('favorites=1');
+    // Fork: skips the holiday hub and opens the plain grid.
+    if (gridView) params.add('view=all');
     if (serverId != null && serverId.isNotEmpty) {
       params.add('serverId=${Uri.encodeQueryComponent(serverId)}');
     }
@@ -196,6 +199,18 @@ class Destinations {
   }
 
   static String libraryView(String libraryId) => '/library-view/$libraryId';
+
+  // Fork: a show's page on the holiday hub.
+  static const holidayShow = '/holiday/:collectionId/show/:seriesId';
+  static String holidayShowOf(
+    String collectionId,
+    String seriesId, {
+    String? serverId,
+  }) {
+    final base = '/holiday/$collectionId/show/$seriesId';
+    if (serverId == null || serverId.isEmpty) return base;
+    return '$base?serverId=${Uri.encodeQueryComponent(serverId)}';
+  }
   static String libraryGenresOf(String libraryId) =>
       '/library/$libraryId/genres';
   static String libraryLettersOf(String libraryId) =>
