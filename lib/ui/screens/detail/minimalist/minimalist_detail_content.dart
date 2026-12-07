@@ -508,6 +508,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
                   items: items,
                   imageApi: _vm.imageApi,
                   prefs: widget.prefs,
+                  seriesPosterForEpisodes: true,
                   firstFocusNode: firstFocusNode,
                   onItemTap: (entry) => Navigator.of(
                     context,
@@ -536,6 +537,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
           items: items,
           imageApi: _vm.imageApi,
           prefs: widget.prefs,
+          seriesPosterForEpisodes: true,
           firstFocusNode: firstFocusNode,
           onItemTap: (entry) =>
               Navigator.of(context).pop(() => _openCollectionItem(entry)),

@@ -63,6 +63,7 @@ import '../../../../data/services/seerr/seerr_api_models.dart';
 import '../../../../data/services/plugin_sync_service.dart';
 import '../../../../data/services/book_reader_service.dart';
 import '../collection_sort_dialog.dart';
+import '../collection_episode_art.dart';
 import '../detail_layout_metrics.dart';
 import '../playlist_sort_filter_bar.dart';
 import '../item_detail_screen.dart'
@@ -3712,7 +3713,14 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                       posterBadgeItemId: isSeerrItem ? null : entry.id,
                       title: entry.name,
                       titleColor: titleColor,
-                      imageUrl: _imageUrl(entry),
+                      // Fork tweak: episodes wear their show's poster.
+                      imageUrl:
+                          seriesPosterUrlFor(
+                            entry,
+                            _vm.imageApi,
+                            maxHeight: 360,
+                          ) ??
+                          _imageUrl(entry),
                       width: cardWidth,
                       aspectRatio: cardRatio,
                       isPlayed: isSeerrItem ? false : entry.isPlayed,

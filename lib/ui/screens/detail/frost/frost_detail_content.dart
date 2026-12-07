@@ -39,6 +39,7 @@ import '../../../widgets/seerr/seerr_status_pill.dart';
 import '../../../widgets/seerr_icons.dart';
 import '../../../widgets/top_toolbar.dart';
 import '../detail_layout_metrics.dart';
+import '../collection_episode_art.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
 import '../play_item_on_screen.dart';
@@ -549,13 +550,16 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   _Poster _libraryPoster(AggregatedItem item) => (
     title: item.name,
-    imageUrl: item.primaryImageTag == null
-        ? null
-        : _vm.imageApi.getPrimaryImageUrl(
-            item.id,
-            maxHeight: 360,
-            tag: item.primaryImageTag,
-          ),
+    // Fork tweak: an episode shows its show's poster and still opens itself.
+    imageUrl:
+        seriesPosterUrlFor(item, _vm.imageApi, maxHeight: 360) ??
+        (item.primaryImageTag == null
+            ? null
+            : _vm.imageApi.getPrimaryImageUrl(
+                item.id,
+                maxHeight: 360,
+                tag: item.primaryImageTag,
+              )),
     seerrStatus: null,
     open: () =>
         context.push(Destinations.item(item.id, serverId: item.serverId)),

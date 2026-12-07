@@ -46,6 +46,7 @@ import '../../navigation/route_lifecycle_observer.dart';
 import '../../navigation/home_refresh_bus.dart';
 import '../../navigation/app_router.dart';
 import '../../navigation/playback_launcher.dart';
+import 'collection_episode_art.dart';
 import 'detail_buttons.dart';
 import '../../../data/models/upcoming_episode_info.dart';
 import '../../../preference/detail_metadata_layout.dart';
@@ -15076,23 +15077,33 @@ class DetailSimilarRow extends StatelessWidget {
         separatorBuilder: (_, _) => SizedBox(width: separatorWidth),
         itemBuilder: (context, index) {
           final item = items[index];
-          final ar = MediaCard.aspectRatioForType(item.type);
+          final imageMaxHeight = isMobile ? 300 : (400 * desktopScale).round();
+          // Fork tweak: an episode in these poster rows wears its show's
+          // poster and the poster's shape, but still opens the episode.
+          final seriesPosterUrl = seriesPosterUrlFor(
+            item,
+            imageApi,
+            maxHeight: imageMaxHeight,
+          );
+          final ar = seriesPosterUrl != null
+              ? MediaCard.aspectRatioForType('Series')
+              : MediaCard.aspectRatioForType(item.type);
           final isSeerrItem =
               item.id.startsWith('tmdb:') || item.serverId == 'seerr';
           return MediaCard(
             posterBadgeItemId: isSeerrItem ? null : item.id,
             title: item.name,
             titleColor: titleColor,
-            imageUrl: item.primaryImageTag != null
+            imageUrl: seriesPosterUrl ?? (item.primaryImageTag != null
                 ? imageApi.getPrimaryImageUrl(
                     item.id,
-                    maxHeight: isMobile ? 300 : (400 * desktopScale).round(),
+                    maxHeight: imageMaxHeight,
                     tag: item.primaryImageTag,
                   )
                 : (item.rawData['PosterPath'] != null &&
                           (item.rawData['PosterPath'] as String).isNotEmpty
                       ? 'https://image.tmdb.org/t/p/w342${item.rawData['PosterPath']}'
-                      : null),
+                      : null)),
             width: cardWidth,
             aspectRatio: ar,
             focusColor: focusColor,

@@ -18,6 +18,7 @@ import '../../../widgets/media_card.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/seerr_icons.dart';
+import '../collection_episode_art.dart';
 import 'marquee_layout.dart';
 import 'marquee_theme.dart';
 
@@ -91,13 +92,18 @@ class MarqueeCard {
     VoidCallback? onHover,
     bool selected = false,
     ({IconData icon, String tooltip, VoidCallback onTap})? action,
+    bool seriesPosterForEpisodes = false,
   }) {
     final seerr = item.id.startsWith('tmdb:') || item.serverId == 'seerr';
     final poster = item.rawData['PosterPath'] as String?;
+    // Fork tweak: in a collection an episode wears its show's poster.
+    final seriesPoster = seriesPosterForEpisodes
+        ? seriesPosterUrlFor(item, imageApi, maxHeight: 400)
+        : null;
     return MarqueeCard(
       title: item.name,
       subtitle: subtitle,
-      imageUrl: item.primaryImageTag != null
+      imageUrl: seriesPoster ?? (item.primaryImageTag != null
           ? imageApi.getPrimaryImageUrl(
               item.id,
               maxHeight: 400,
@@ -105,8 +111,12 @@ class MarqueeCard {
             )
           : (poster != null && poster.isNotEmpty
                 ? seerrImageUrl(seerrPosterBase, poster)
-                : null),
-      aspectRatio: aspectRatio ?? MediaCard.aspectRatioForType(item.type),
+                : null)),
+      aspectRatio:
+          aspectRatio ??
+          MediaCard.aspectRatioForType(
+            seriesPoster != null ? 'Series' : item.type,
+          ),
       onTap: onTap ?? () => openMarqueeItem(context, item),
       onHover: onHover,
       selected: selected,

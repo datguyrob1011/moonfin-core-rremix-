@@ -13,6 +13,7 @@ import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/item_watch_state.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../navigation/destinations.dart';
+import '../../collection_episode_art.dart';
 import '../../../../widgets/focus/context_action.dart';
 import '../../../../widgets/focus/context_menu_sheet.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
@@ -968,6 +969,14 @@ class NouveauCollectionSectionState
   }
 
   String? _primaryImageUrl(AggregatedItem item) {
+    // Fork tweak: an episode in the collection wears its show's poster.
+    final seriesPoster = seriesPosterUrlFor(
+      item,
+      _vm.imageApi,
+      maxHeight: 600,
+    );
+    if (seriesPoster != null) return seriesPoster;
+
     final tag = item.primaryImageTag;
 
     if (tag != null && !item.id.startsWith('tmdb:')) {

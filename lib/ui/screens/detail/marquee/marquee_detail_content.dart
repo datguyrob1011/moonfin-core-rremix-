@@ -2678,7 +2678,13 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         count: films.length,
         cards: [
           for (final f in films)
-            MarqueeCard.item(context, f, _vm.imageApi, subtitle: subtitle(f)),
+            MarqueeCard.item(
+              context,
+              f,
+              _vm.imageApi,
+              subtitle: subtitle(f),
+              seriesPosterForEpisodes: true,
+            ),
         ],
         metrics: m,
         node: node,

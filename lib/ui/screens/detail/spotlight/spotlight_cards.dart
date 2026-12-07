@@ -360,6 +360,7 @@ class _SpotlightCardsBuilder {
     bool landscapeCells = false,
     ValueChanged<AggregatedItem>? onTap,
     Map<int, int>? seerrSeasonStatus,
+    bool seriesPosterForEpisodes = false,
   }) {
     return SpotlightModalSection(
       title: title,
@@ -373,6 +374,7 @@ class _SpotlightCardsBuilder {
         firstFocusNode: firstFocusNode,
         onItemTap: onTap ?? actions.openItem,
         seerrSeasonStatus: seerrSeasonStatus,
+        seriesPosterForEpisodes: seriesPosterForEpisodes,
       ),
     );
   }
@@ -1197,7 +1199,12 @@ class _SpotlightCardsBuilder {
       sections: [
         if (movies.isNotEmpty) _mediaSection(l10n.movies, movies),
         if (series.isNotEmpty) _mediaSection(l10n.series, series),
-        if (rest.isNotEmpty) _mediaSection(l10n.spotlightMoviesAndShows, rest),
+        if (rest.isNotEmpty)
+          _mediaSection(
+            l10n.spotlightMoviesAndShows,
+            rest,
+            seriesPosterForEpisodes: true,
+          ),
       ],
     );
   }

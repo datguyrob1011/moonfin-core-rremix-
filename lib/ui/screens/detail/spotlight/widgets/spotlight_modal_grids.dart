@@ -18,6 +18,7 @@ import '../../../../widgets/seerr_icons.dart';
 import '../../modern/modern_detail_content.dart'
     show StudioLogoIndex, studioLogoUrlFor;
 import '../spotlight_images.dart';
+import '../../collection_episode_art.dart';
 
 /// Column count and cell size for a responsive modal grid.
 typedef SpotlightGridMetrics = ({
@@ -134,6 +135,10 @@ class SpotlightMediaGridSection extends StatelessWidget {
   final Map<int, int>? seerrSeasonStatus;
   final String? currentItemId;
 
+  /// Fork tweak: set for a collection's titles, so its episodes wear their
+  /// show's poster. Left off for a season's episode list.
+  final bool seriesPosterForEpisodes;
+
   const SpotlightMediaGridSection({
     super.key,
     required this.items,
@@ -145,6 +150,7 @@ class SpotlightMediaGridSection extends StatelessWidget {
     this.firstFocusNode,
     this.seerrSeasonStatus,
     this.currentItemId,
+    this.seriesPosterForEpisodes = false,
   });
 
   @override
@@ -213,7 +219,16 @@ class SpotlightMediaGridSection extends StatelessWidget {
                       title: entry.name,
                       subtitle: entry.personRole,
                       titleColor: titleColor,
-                      imageUrl: spotlightItemImageUrl(imageApi, entry),
+                      // Fork tweak: episodes wear their show's poster.
+                      imageUrl:
+                          (seriesPosterForEpisodes
+                              ? seriesPosterUrlFor(
+                                  entry,
+                                  imageApi,
+                                  maxHeight: 360,
+                                )
+                              : null) ??
+                          spotlightItemImageUrl(imageApi, entry),
                       width: metrics.cellWidth,
                       aspectRatio: aspectRatio,
                       isPlayed: entry.isPlayed,
