@@ -6209,6 +6209,10 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಅಪ್‌ಡೇಟ್ ಡೌನ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'ಬಿಡುಗಡೆಯ ಪುಟವನ್ನು ತೆರೆಯಿರಿ';
 
   @override

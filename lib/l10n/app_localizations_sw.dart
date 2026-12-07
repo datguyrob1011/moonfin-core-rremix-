@@ -6214,6 +6214,10 @@ class AppLocalizationsSw extends AppLocalizations {
       'Imeshindwa kupakua. Tafadhali jaribu tena.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Fungua Ukurasa wa Matoleo';
 
   @override

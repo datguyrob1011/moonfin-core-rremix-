@@ -6224,6 +6224,10 @@ class AppLocalizationsTl extends AppLocalizations {
       'Nabigo ang pag-download sa pag-update. Pakisubukang muli.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Buksan ang Pahina ng Mga Pagpapalabas';
 
   @override

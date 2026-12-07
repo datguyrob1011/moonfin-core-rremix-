@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../data/services/app_update_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../util/platform_detection.dart';
+import '../navigation/app_router.dart';
+import 'app_update_dialog.dart';
 import 'status_banner_pill.dart';
 
 /// Floating glass pill announcing a newer GitHub release. Mirrors the offline
@@ -71,6 +73,15 @@ class _AppUpdateBannerState extends State<AppUpdateBanner>
           GetIt.instance<AppUpdateService>().checkForUpdateIfDue;
       final update = await check();
       if (!mounted || update == null) return;
+      // On a TV the pill can't take focus, so an update the app can install
+      // itself opens the dialog instead, where Download is one press away.
+      if (update.installsInApp && PlatformDetection.useLeanbackUi) {
+        final navContext = appRouter.routerDelegate.navigatorKey.currentContext;
+        if (navContext != null && navContext.mounted) {
+          await showAppUpdateDialog(navContext, update);
+        }
+        return;
+      }
       setState(() => _update = update);
       _entrance.forward();
       _autoDismissTimer = Timer(_autoDismissDuration, _dismiss);

@@ -6278,6 +6278,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось скачать обновление. Попробуйте ещё раз.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Открыть страницу релизов';
 
   @override

@@ -5985,6 +5985,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateDownloadFailed => '更新下载失败。请再试一次。';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => '打开发布页面';
 
   @override

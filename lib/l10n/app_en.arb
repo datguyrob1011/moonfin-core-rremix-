@@ -8089,6 +8089,10 @@
   "@updateDownloadFailed": {
     "description": "Error shown when the update download fails"
   },
+  "updateAllowInstallApps": "Allow Moonfin to install apps, then choose Download again.",
+  "@updateAllowInstallApps": {
+    "description": "Shown after opening Android's install-unknown-apps setting, which the app needs before it can install an update it downloaded"
+  },
   "openReleasesPage": "Open Releases Page",
   "@openReleasesPage": {
     "description": "Option to open the GitHub releases page in a browser (Linux)"

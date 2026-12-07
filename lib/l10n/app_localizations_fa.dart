@@ -6172,6 +6172,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'دانلود آپدیت انجام نشد. لطفا دوباره امتحان کنید.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'صفحه انتشار را باز کنید';
 
   @override

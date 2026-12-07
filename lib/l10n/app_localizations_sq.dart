@@ -6220,6 +6220,10 @@ class AppLocalizationsSq extends AppLocalizations {
       'Shkarkimi i përditësimit dështoi. Ju lutemi provoni përsëri.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Hapni faqen e publikimeve';
 
   @override

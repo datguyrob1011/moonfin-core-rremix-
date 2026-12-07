@@ -6252,6 +6252,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Descărcarea actualizării a eșuat. Încearcă din nou.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Deschide pagina de versiuni';
 
   @override

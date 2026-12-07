@@ -6183,6 +6183,10 @@ class AppLocalizationsPa extends AppLocalizations {
       'ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਅਸਫਲ ਰਿਹਾ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'ਰੀਲੀਜ਼ ਪੰਨਾ ਖੋਲ੍ਹੋ';
 
   @override

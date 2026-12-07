@@ -36,10 +36,28 @@ class DesktopUpdateInfo {
   final Uri downloadUri;
   final String releaseNotesUrl;
 
+  /// True when [downloadUri] is an APK from the private update feed, which the
+  /// app downloads and hands to Android's installer itself.
+  final bool installsInApp;
+
   const DesktopUpdateInfo({
     required this.version,
     required this.downloadUri,
     required this.releaseNotesUrl,
+    this.installsInApp = false,
+  });
+}
+
+/// One entry of the private update feed (see [AppDistribution.updateFeedUrl]).
+class UpdateFeedRelease {
+  final String version;
+  final int build;
+  final Uri apkUri;
+
+  const UpdateFeedRelease({
+    required this.version,
+    required this.build,
+    required this.apkUri,
   });
 }
 
@@ -49,6 +67,9 @@ class AppUpdateService {
   static const _latestReleaseHost = 'api.github.com';
   static const _latestReleasePath = '/repos/Moonfin-Client/Moonfin-Core/releases/latest';
   static const _checkCooldown = Duration(hours: 24);
+  // The private feed sits on the home network, so it is cheap to ask often and
+  // a new build shows up the next time the app opens.
+  static const _feedCheckCooldown = Duration(hours: 1);
 
   static const _lastCheckMsKey = 'app_update_last_check_ms';
   static const _lastNotifiedVersionKey = 'app_update_last_notified_version';
@@ -73,6 +94,28 @@ class AppUpdateService {
     return _storeInstallerPackages.contains(
       installer?.trim().toLowerCase() ?? '',
     );
+  }
+
+  /// Reads the private update feed. Returns null when the body is not a feed
+  /// entry with a version, a whole-number build and an APK address.
+  static UpdateFeedRelease? parseUpdateFeed(String body, Uri feedUri) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is! Map) return null;
+      final version = decoded['version']?.toString().trim() ?? '';
+      final build = switch (decoded['build']) {
+        final int value => value,
+        final String value => int.tryParse(value.trim()),
+        _ => null,
+      };
+      final apk = decoded['apk']?.toString().trim() ?? '';
+      if (version.isEmpty || build == null || apk.isEmpty) return null;
+      final apkUri = feedUri.resolve(apk);
+      if (!apkUri.isScheme('http') && !apkUri.isScheme('https')) return null;
+      return UpdateFeedRelease(version: version, build: build, apkUri: apkUri);
+    } catch (_) {
+      return null;
+    }
   }
 
   final PreferenceStore _store;
@@ -126,11 +169,13 @@ class AppUpdateService {
       }
     }
 
+    final usesFeed = AppDistribution.usesPrivateUpdateFeed;
+    final cooldown = usesFeed ? _feedCheckCooldown : _checkCooldown;
     final now = DateTime.now().toUtc();
     final lastCheckMs = _store.getInt(_lastCheckMsKey);
     if (enforceCooldown && lastCheckMs != null && lastCheckMs > 0) {
       final lastCheckAt = DateTime.fromMillisecondsSinceEpoch(lastCheckMs, isUtc: true);
-      if (now.difference(lastCheckAt) < _checkCooldown) {
+      if (now.difference(lastCheckAt) < cooldown) {
         return const DesktopUpdateCheckResult(
           status: DesktopUpdateCheckStatus.rateLimited,
         );
@@ -138,6 +183,10 @@ class AppUpdateService {
     }
 
     await _store.setInt(_lastCheckMsKey, now.millisecondsSinceEpoch);
+
+    if (usesFeed) {
+      return _checkPrivateFeed(suppressIfAlreadyNotified);
+    }
 
     final release = await _fetchLatestRelease();
     if (release == null) {
@@ -174,6 +223,73 @@ class AppUpdateService {
         releaseNotesUrl: release.releaseNotesUrl,
       ),
     );
+  }
+
+  Future<DesktopUpdateCheckResult> _checkPrivateFeed(
+    bool suppressIfAlreadyNotified,
+  ) async {
+    final feedUri = Uri.tryParse(AppDistribution.updateFeedUrl);
+    final release = feedUri == null ? null : await _fetchFeed(feedUri);
+    if (release == null) {
+      return const DesktopUpdateCheckResult(
+        status: DesktopUpdateCheckStatus.checkFailed,
+      );
+    }
+
+    final currentBuild = await _currentBuildNumber();
+    if (release.build <= currentBuild) {
+      return const DesktopUpdateCheckResult(
+        status: DesktopUpdateCheckStatus.upToDate,
+      );
+    }
+
+    final notifiedKey = 'build:${release.build}';
+    if (suppressIfAlreadyNotified &&
+        _store.getString(_lastNotifiedVersionKey) == notifiedKey) {
+      return const DesktopUpdateCheckResult(
+        status: DesktopUpdateCheckStatus.alreadyNotified,
+      );
+    }
+    await _store.setString(_lastNotifiedVersionKey, notifiedKey);
+
+    return DesktopUpdateCheckResult(
+      status: DesktopUpdateCheckStatus.updateAvailable,
+      update: DesktopUpdateInfo(
+        version: release.version,
+        downloadUri: release.apkUri,
+        releaseNotesUrl: feedUri.toString(),
+        installsInApp: true,
+      ),
+    );
+  }
+
+  Future<UpdateFeedRelease?> _fetchFeed(Uri feedUri) async {
+    final client = HttpClient()
+      ..userAgent = 'MoonfinUpdateChecker/1.0'
+      ..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client.getUrl(feedUri);
+      final response = await request.close().timeout(const Duration(seconds: 10));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        await response.drain<void>();
+        return null;
+      }
+      final body = await response.transform(utf8.decoder).join();
+      return parseUpdateFeed(body, feedUri);
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  Future<int> _currentBuildNumber() async {
+    try {
+      final packageInfo = await PackageInfo.fromPlatform();
+      return int.tryParse(packageInfo.buildNumber.trim()) ?? 0;
+    } catch (_) {
+      return 0;
+    }
   }
 
   /// Whether a store installed this copy. Only the Android APK channel can end

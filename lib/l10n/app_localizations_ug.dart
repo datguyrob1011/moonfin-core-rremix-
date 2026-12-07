@@ -6193,6 +6193,10 @@ class AppLocalizationsUg extends AppLocalizations {
       'چۈشۈرۈش چۈشۈرۈش مەغلۇب بولدى. قايتا سىناڭ.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'ئېلان قىلىش بېتى';
 
   @override

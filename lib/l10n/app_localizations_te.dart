@@ -6208,6 +6208,10 @@ class AppLocalizationsTe extends AppLocalizations {
       'అప్‌డేట్ డౌన్‌లోడ్ విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'విడుదలల పేజీని తెరవండి';
 
   @override

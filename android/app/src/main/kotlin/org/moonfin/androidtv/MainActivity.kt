@@ -404,6 +404,10 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
             flutterEngine.dartExecutor.binaryMessenger,
             DeviceStorageHelper.CHANNEL,
         ).setMethodCallHandler(DeviceStorageHelper())
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            ApkInstallHelper.CHANNEL,
+        ).setMethodCallHandler(ApkInstallHelper(this))
 
         val exitHistory = ProcessExitHistory.get(this)
         MethodChannel(

@@ -6190,6 +6190,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tải xuống bản cập nhật không thành công. Vui lòng thử lại.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Mở trang phát hành';
 
   @override

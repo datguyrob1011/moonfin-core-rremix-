@@ -6200,6 +6200,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Stažení aktualizace se nezdařilo. Zkuste to prosím znovu.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Otevřete stránku vydání';
 
   @override

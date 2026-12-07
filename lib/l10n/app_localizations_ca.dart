@@ -6269,6 +6269,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'La baixada de l\'actualització ha fallat. Si us plau, torna-ho a provar.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Obriu la pàgina de versions';
 
   @override

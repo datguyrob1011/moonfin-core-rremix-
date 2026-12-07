@@ -6190,6 +6190,10 @@ class AppLocalizationsEt extends AppLocalizations {
       'Värskenduse allalaadimine ebaõnnestus. Palun proovi uuesti.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Avage väljaannete leht';
 
   @override

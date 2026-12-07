@@ -71,8 +71,11 @@ android {
             versionCode = flutter.versionCode
             versionName = flutter.versionName
             ndk { abiFilters += abis }
+            // MOONFIN_APP_NAME names a side-by-side personal build (for example
+            // "Moonfin Remix"), so it is told apart from the store copy.
             manifestPlaceholders["appName"] =
-                if (testIdSuffix.isEmpty()) baseAppName else "$baseAppName Test"
+                System.getenv("MOONFIN_APP_NAME")?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: if (testIdSuffix.isEmpty()) baseAppName else "$baseAppName Test"
         }
         create("mobile-beta") {
             dimension = "device"
@@ -146,6 +149,8 @@ dependencies {
     implementation("eu.simonbinder:sqlite3-native-library:3.52.0")
     implementation("androidx.tvprovider:tvprovider:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
+    // FileProvider for handing update APKs to the installer (ApkInstallHelper).
+    implementation("androidx.core:core:1.16.0")
 }
 
 val flutterApkOutputDir = layout.buildDirectory.dir("app/outputs/flutter-apk")

@@ -6204,6 +6204,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get updateDownloadFailed => 'Жаңарту жүктелмеді. Қайталап көріңіз.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Шығармалар бетін ашыңыз';
 
   @override

@@ -6209,6 +6209,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Изтеглянето на актуализацията не бе успешно. Моля, опитайте отново.';
 
   @override
+  String get updateAllowInstallApps =>
+      'Allow Moonfin to install apps, then choose Download again.';
+
+  @override
   String get openReleasesPage => 'Отворете страницата за издания';
 
   @override
