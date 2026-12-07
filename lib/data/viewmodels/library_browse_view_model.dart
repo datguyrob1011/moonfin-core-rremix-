@@ -17,6 +17,7 @@ import '../models/aggregated_item.dart';
 import '../utils/blocked_ratings.dart';
 import '../repositories/mdblist_repository.dart';
 import '../repositories/multi_server_repository.dart';
+import '../services/collection_nesting.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/user_ratings_api.dart';
@@ -207,6 +208,20 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   String get libraryName => _libraryName;
 
   String? _collectionType;
+
+  /// Nested and pinned collections for a Collections library, read with the
+  /// first page. Null for every other browse.
+  CollectionLayout? _collectionLayout;
+
+  /// A Jellyfin or Emby Collections library browsed flat, where collections
+  /// nested in another are hidden and pinned ones lead.
+  bool get _isCollectionsLibrary =>
+      _collectionType == 'boxsets' &&
+      !folderView &&
+      !isMergedBrowse &&
+      libraryId.isNotEmpty &&
+      (_client.serverType == ServerType.jellyfin ||
+          _client.serverType == ServerType.emby);
   bool _initialLibraryFilterSet = false;
   bool _imageTypeSynced = false;
   bool _libraryMetaResolved = false;
@@ -455,6 +470,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     required int generation,
   }) async {
     items = withoutBlockedItems(items);
+    if (_collectionLayout case final layout? when layout.nestedIds.isNotEmpty) {
+      items = items.where((item) => !layout.nestedIds.contains(item.id)).toList();
+    }
     if (!isPlaylistBrowse) return items;
 
     // A playlist the summary can't settle costs a request of its own, so keep a
@@ -1235,8 +1253,26 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       }
     }
 
+    if (startIndex == 0) {
+      _collectionLayout = _isCollectionsLibrary
+          ? await CollectionNesting.layoutFor(
+              _client,
+              libraryId,
+              pinnedNames: _prefs.get(UserPreferences.pinnedCollectionNames),
+              fields: _browseFields,
+            )
+          : null;
+      if (generation != _listGeneration) return;
+    }
+    // Pinned collections lead the first page. Each one still arrives again
+    // in its own place in the sort, where the repeat check drops it, so the
+    // server's total stays right.
+    final pinned = startIndex == 0 && !hasActiveFilters
+        ? _collectionLayout?.pinned ?? const <Map<String, dynamic>>[]
+        : const <Map<String, dynamic>>[];
+
     final rawItems = (response['Items'] as List?) ?? [];
-    var mapped = [...directories, ...rawItems]
+    var mapped = [...directories, ...pinned, ...rawItems]
         .whereType<Map>()
         .map((raw) => raw.cast<String, dynamic>())
         .map((raw) {

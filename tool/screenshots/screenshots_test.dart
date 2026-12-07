@@ -24,7 +24,12 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/data/repositories/mdblist_repository.dart';
+import 'package:moonfin/data/repositories/tmdb_repository.dart';
+import 'package:moonfin/data/services/background_service.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_hub_screen.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_show_screen.dart';
 import 'package:moonfin/ui/screens/landing/movies_home_screen.dart';
@@ -128,6 +133,7 @@ class _Items extends Fake implements ItemsApi {
     'movies': 'Movies',
     'cmov': 'Christmas Movies',
     'cep': 'Christmas Episodes',
+    'collections': 'Collections',
   };
 
   @override
@@ -135,7 +141,20 @@ class _Items extends Fake implements ItemsApi {
     String itemId, {
     String? mediaSourceId,
     String? fields,
-  }) async => {'Id': itemId, 'Name': _names[itemId] ?? itemId};
+  }) async => {
+    'Id': itemId,
+    'Name': _names[itemId] ?? itemId,
+    if (itemId == 'collections') 'CollectionType': 'boxsets',
+  };
+
+  static Map<String, dynamic> _boxSet(Map<String, dynamic> c) => {
+    'Id': c['id'],
+    'Type': 'BoxSet',
+    'Name': c['name'],
+    'IsFolder': true,
+    'ImageTags': {'Primary': 'p'},
+    'BackdropImageTags': ['b'],
+  };
 
   @override
   Future<Map<String, dynamic>> getItems({
@@ -187,6 +206,27 @@ class _Items extends Fake implements ItemsApi {
     String? mediaTypes,
     bool? isPlayed,
   }) async {
+    // The Collections library: every collection, nested ones included, as
+    // the server lists them, and each collection's own sub-collections.
+    final collections = _group('collections');
+    if (parentId == 'collections') {
+      final sorted = [...collections]
+        ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String));
+      final start = startIndex ?? 0;
+      return {
+        'Items': sorted.skip(start).take(limit ?? sorted.length).map(_boxSet)
+            .toList(),
+        'TotalRecordCount': sorted.length,
+      };
+    }
+    final parent = collections.where((c) => c['id'] == parentId).firstOrNull;
+    if (parent != null) {
+      final children = (parent['children'] as List).cast<String>();
+      return _page([
+        for (final c in collections)
+          if (children.contains(c['id'])) _boxSet(c),
+      ]);
+    }
     if (includeItemTypes?.contains('BoxSet') ?? false) {
       return _page([
         {'Id': 'cmov', 'Type': 'BoxSet', 'Name': 'Christmas Movies'},
@@ -299,6 +339,22 @@ class _Client extends Fake implements MediaServerClient {
   String? get userId => 'sample';
   @override
   String get baseUrl => 'https://example.invalid';
+  @override
+  ServerType get serverType => ServerType.jellyfin;
+}
+
+class _ClientFactory extends Fake implements MediaServerClientFactory {
+  _ClientFactory(this.client);
+  final MediaServerClient client;
+  @override
+  MediaServerClient clientForServerOrActive(String? serverId) => client;
+}
+
+class _Background extends Fake implements BackgroundService {
+  @override
+  Stream<String?> get backgroundStream => const Stream.empty();
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 Future<void> _loadFonts() async {
@@ -357,6 +413,13 @@ void main() {
       ..registerSingleton<UserPreferences>(prefs)
       ..registerSingleton<UserRepository>(UserRepository())
       ..registerSingleton<MediaServerClient>(_Client());
+    final client = GetIt.instance<MediaServerClient>();
+    GetIt.instance
+      ..registerSingleton<MediaServerClientFactory>(_ClientFactory(client))
+      ..registerSingleton<BackgroundService>(_Background())
+      ..registerSingleton<MdbListRepository>(
+        MdbListRepository(client, TmdbRepository(client)),
+      );
   });
 
   tearDown(() {
@@ -442,5 +505,10 @@ void main() {
     }
     await settleImages(tester);
     await save(tester, 'movies-home-rows');
+  });
+
+  testWidgets('collections', (tester) async {
+    await render(tester, const LibraryBrowseScreen(libraryId: 'collections'));
+    await save(tester, 'collections-top-level');
   });
 }
