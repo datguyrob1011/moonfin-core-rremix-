@@ -39,6 +39,8 @@ import '../screens/browse/library_browse_screen.dart';
 import '../screens/browse/library_genres_screen.dart';
 import '../screens/browse/library_letters_screen.dart';
 import '../screens/browse/library_suggestions_screen.dart';
+import '../screens/holiday/holiday_hub_screen.dart';
+import '../screens/holiday/holiday_show_screen.dart';
 import '../screens/browse/book_category_screen.dart';
 import '../screens/browse/book_library_screen.dart';
 import '../screens/browse/music_category_screen.dart';
@@ -377,12 +379,25 @@ final appRouter = GoRouter(
             ?.split(',')
             .map(Uri.decodeComponent)
             .toList();
-        return LibraryBrowseScreen(
+        final favoritesOnly = state.uri.queryParameters['favorites'] == '1';
+        final grid = LibraryBrowseScreen(
           libraryId: libraryId,
           serverId: state.uri.queryParameters['serverId'],
           includeItemTypes: includeItemTypes,
-          favoritesOnly: state.uri.queryParameters['favorites'] == '1',
+          favoritesOnly: favoritesOnly,
         );
+        // Fork: a seasonal library opens the holiday hub unless the grid was
+        // asked for.
+        if (includeItemTypes == null &&
+            !favoritesOnly &&
+            state.uri.queryParameters['view'] != 'all') {
+          return HolidayHubGate(
+            libraryId: libraryId,
+            serverId: state.uri.queryParameters['serverId'],
+            fallback: grid,
+          );
+        }
+        return grid;
       },
       routes: [
         GoRoute(
@@ -407,6 +422,14 @@ final appRouter = GoRouter(
           },
         ),
       ],
+    ),
+    GoRoute(
+      path: Destinations.holidayShow,
+      builder: (context, state) => HolidayShowScreen(
+        collectionId: state.pathParameters['collectionId']!,
+        seriesId: state.pathParameters['seriesId']!,
+        serverId: state.uri.queryParameters['serverId'],
+      ),
     ),
     GoRoute(
       path: Destinations.allGenres,
