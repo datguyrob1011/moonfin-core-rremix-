@@ -102,12 +102,20 @@ class PreviewScenes {
             .where((l) => types.contains(l.collectionType.toLowerCase()))
             .firstOrNull;
         if (library == null) continue;
-        routes[scene] = libraryRoute(
-          library.id,
-          library.collectionType,
-          library.name,
-          serverId: library.serverId,
-        );
+        // Fork: movie and TV libraries open a landing page, but this scene
+        // previews the library grid and its settings, so it asks for the grid.
+        routes[scene] = scene == 'library-video'
+            ? Destinations.library(
+                library.id,
+                serverId: library.serverId,
+                gridView: true,
+              )
+            : libraryRoute(
+                library.id,
+                library.collectionType,
+                library.name,
+                serverId: library.serverId,
+              );
       }
     } catch (_) {}
 
