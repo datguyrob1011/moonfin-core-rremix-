@@ -7,17 +7,21 @@ import 'package:server_core/server_core.dart' hide ImageType;
 
 import '../holiday/holiday_hub_data.dart';
 import '../holiday/holiday_hub_screen.dart';
+import 'movies_home_data.dart';
 import 'movies_home_screen.dart';
 
 /// Which page a library opens on.
-enum LibraryLanding { grid, holidayHub, moviesHome }
+enum LibraryLanding { grid, holidayHub, moviesHome, showsHome }
 
-/// Fork: a seasonal library opens the holiday hub and a movie library the
-/// Movies home. Everything else opens the grid.
+/// Fork: a seasonal library opens the holiday hub, a movie library the Movies
+/// home and a TV library the Shows home. Everything else opens the grid.
 LibraryLanding landingFor({required String name, String? collectionType}) {
   if (isHolidayLibraryName(name)) return LibraryLanding.holidayHub;
   if (collectionType?.toLowerCase() == 'movies') {
     return LibraryLanding.moviesHome;
+  }
+  if (collectionType?.toLowerCase() == 'tvshows') {
+    return LibraryLanding.showsHome;
   }
   return LibraryLanding.grid;
 }
@@ -86,6 +90,12 @@ class _LibraryLandingGateState extends State<LibraryLandingGate> {
         libraryId: widget.libraryId,
         libraryName: meta.name,
         serverId: widget.serverId,
+      ),
+      LibraryLanding.showsHome => MoviesHomeScreen(
+        libraryId: widget.libraryId,
+        libraryName: meta.name,
+        serverId: widget.serverId,
+        kind: LandingKind.shows,
       ),
     };
   }

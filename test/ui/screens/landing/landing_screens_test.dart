@@ -5,6 +5,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_hub_screen.dart';
+import 'package:moonfin/ui/screens/landing/movies_home_data.dart';
 import 'package:moonfin/ui/screens/landing/movies_home_screen.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
@@ -141,6 +142,23 @@ class _Items extends Fake implements ItemsApi {
       ]);
     }
     if (parentId == 'f2') return _page([_movie('h1')]);
+    if (includeItemTypes?.contains('Series') ?? false) {
+      return _page([
+        for (var i = 0; i < 8; i++)
+          {
+            'Id': 'sh$i',
+            'Type': 'Series',
+            'Name': 'Show sh$i',
+            if (i == 0) 'BackdropImageTags': ['bd'],
+            'Studios': [
+              {'Name': 'HBO'},
+            ],
+          },
+      ]);
+    }
+    if (includeItemTypes?.contains('Episode') ?? false) {
+      return _page([_episode('p1', 'arc')]);
+    }
     if (genres != null) {
       return _page([for (var i = 0; i < 8; i++) _movie('g$i')]);
     }
@@ -168,6 +186,19 @@ class _Items extends Fake implements ItemsApi {
     String? enableImageTypes,
     int? imageTypeLimit,
   }) async => _page([_movie('l1'), _movie('l2')]);
+
+  @override
+  Future<Map<String, dynamic>> getNextUp({
+    String? seriesId,
+    String? parentId,
+    int? startIndex,
+    int? limit,
+    String? fields,
+    bool? enableResumable,
+    DateTime? nextUpDateCutoff,
+    String? enableImageTypes,
+    int? imageTypeLimit,
+  }) async => _page([_episode('n1', 'arc'), _episode('n2', 'office')]);
 
   @override
   Future<Map<String, dynamic>> getSimilarItems(
@@ -273,6 +304,41 @@ void main() {
           .first,
     );
     expect(find.text('COMEDY'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Shows home switches between Home, Genres and Networks', (
+    tester,
+  ) async {
+    await pumpSized(
+      tester,
+      const MoviesHomeScreen(
+        libraryId: 'shows',
+        libraryName: 'Shows',
+        kind: LandingKind.shows,
+      ),
+    );
+    expect(find.text('Play'), findsOneWidget);
+    expect(find.text('NEXT UP'), findsOneWidget);
+    expect(find.text('Show arc'), findsWidgets);
+    // Genres and networks live in their own views, not on Home.
+    expect(find.text('COMEDY'), findsNothing);
+    expect(find.text('HBO'), findsNothing);
+
+    await tester.tap(find.text('Genres'));
+    await tester.pump();
+    expect(find.text('COMEDY'), findsOneWidget);
+    expect(find.text('NEXT UP'), findsNothing);
+    expect(find.text('Play'), findsNothing);
+
+    await tester.tap(find.text('Networks'));
+    await tester.pump();
+    expect(find.text('HBO'), findsOneWidget);
+    expect(find.text('COMEDY'), findsNothing);
+
+    await tester.tap(find.text('Home'));
+    await tester.pump();
+    expect(find.text('NEXT UP'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
