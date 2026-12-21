@@ -638,12 +638,23 @@ void main() {
     }
     await settleImages(tester);
     await save(tester, 'shows-home-rows');
-    for (var i = 0; i < 4; i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pump(const Duration(milliseconds: 400));
-    }
+  });
+
+  testWidgets('shows genres and networks', (tester) async {
+    await render(
+      tester,
+      const MoviesHomeScreen(
+        libraryId: 'shows',
+        libraryName: 'Shows',
+        kind: LandingKind.shows,
+      ),
+    );
+    await tester.tap(find.text('Genres'));
     await settleImages(tester);
-    await save(tester, 'shows-home-genres');
+    await save(tester, 'shows-genres');
+    await tester.tap(find.text('Networks'));
+    await settleImages(tester);
+    await save(tester, 'shows-networks');
   });
 
   testWidgets('collections', (tester) async {

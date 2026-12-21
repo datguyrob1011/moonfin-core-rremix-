@@ -43,9 +43,11 @@ class _PosterRow extends _Row {
 /// Movies: Continue Watching, Recently Added, a "Because you watched" row for
 /// each of the last couple of movies watched, and the biggest genres.
 ///
-/// Shows ([LandingKind.shows]): a shorter banner, then Continue Watching,
-/// Next Up, New Episodes, "Because you watched" for the last couple of shows,
-/// the biggest genres and the networks with the most shows.
+/// Shows ([LandingKind.shows]): three views picked at the top. Home has a
+/// shorter banner, then Continue Watching, Next Up, New Episodes and
+/// "Because you watched" for the last couple of shows. Genres has a row for
+/// each of the biggest genres and Networks one for each network with the
+/// most shows.
 class MoviesHomeScreen extends StatefulWidget {
   final String libraryId;
   final String libraryName;
@@ -64,6 +66,9 @@ class MoviesHomeScreen extends StatefulWidget {
   State<MoviesHomeScreen> createState() => _MoviesHomeScreenState();
 }
 
+/// The views a Shows home switches between.
+enum _ShowsView { home, genres, networks }
+
 class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
   final _client = GetIt.instance<MediaServerClient>();
   final _prefs = GetIt.instance<UserPreferences>();
@@ -72,6 +77,16 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
 
   AggregatedItem? _hero;
   List<_Row> _rows = const [];
+  List<_Row> _genreView = const [];
+  List<_Row> _networkView = const [];
+  _ShowsView _view = _ShowsView.home;
+
+  /// What the list shows now: the Home rows, or a Shows view's rows.
+  List<_Row> get _visibleRows => switch (_view) {
+    _ShowsView.home => _rows,
+    _ShowsView.genres => _genreView,
+    _ShowsView.networks => _networkView,
+  };
   bool _loading = true;
   String? _error;
 
@@ -206,8 +221,8 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
       ),
     );
     return [
-      for (final network in topNetworks(shows))
-        _PosterRow('On ${network.name}', network.items),
+      for (final network in topNetworks(shows, max: 12, minCount: 4))
+        _PosterRow(network.name, network.items),
     ];
   }
 
@@ -224,7 +239,7 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
         .whereType<Map<String, dynamic>>()
         .map((g) => g['Name'] as String? ?? '')
         .where((n) => n.isNotEmpty)
-        .take(16)
+        .take(_shows ? 40 : 16)
         .toList();
     final samples = await Future.wait(
       names.map((name) async {
@@ -248,7 +263,9 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
     );
     final byName = {for (final s in samples) s.name: s};
     return [
-      for (final name in topGenres({for (final s in samples) s.name: s.count}))
+      for (final name in topGenres({
+        for (final s in samples) s.name: s.count,
+      }, max: _shows ? 12 : 5))
         _PosterRow(name, byName[name]!.items),
     ];
   }
@@ -360,17 +377,13 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
         if (nextUp.isNotEmpty) _WideRow('Next Up', nextUp),
         if (newEpisodes.isNotEmpty) _PosterRow('New Episodes', newEpisodes),
         ...await becauseFuture,
-        // Genres and networks take turns, so the page doesn't end in a run of
-        // one kind.
-        for (var i = 0; i < genres.length || i < networks.length; i++) ...[
-          if (i < genres.length) genres[i],
-          if (i < networks.length) networks[i],
-        ],
       ];
       if (!mounted) return;
       setState(() {
         _hero = hero;
         _rows = rows;
+        _genreView = genres;
+        _networkView = networks;
         _loading = false;
       });
     } catch (e) {
@@ -430,7 +443,8 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
           onTap: _goBack,
         ),
         const SizedBox(width: 16),
-        Expanded(
+        Flexible(
+          flex: 0,
           child: Text(
             widget.libraryName,
             overflow: TextOverflow.ellipsis,
@@ -442,6 +456,14 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
             ),
           ),
         ),
+        if (_shows) ...[
+          SizedBox(width: layout.compact ? 12 : 32),
+          for (final view in _ShowsView.values) ...[
+            _viewButton(view, layout),
+            const SizedBox(width: 8),
+          ],
+        ],
+        const Spacer(),
         FocusableToolbarButton(
           icon: Icons.grid_view_rounded,
           tooltip: 'Browse all',
@@ -462,7 +484,44 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
     ),
   );
 
+  static String _viewLabel(_ShowsView view) => switch (view) {
+    _ShowsView.home => 'Home',
+    _ShowsView.genres => 'Genres',
+    _ShowsView.networks => 'Networks',
+  };
+
+  /// A pill that switches the Shows home to [view]. The picked one is solid.
+  Widget _viewButton(_ShowsView view, LandingLayout layout) {
+    final picked = _view == view;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: picked ? 0.28 : 0.08),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: FocusableButton(
+        onPressed: () {
+          if (_view != view) setState(() => _view = view);
+        },
+        borderRadius: 20,
+        padding: EdgeInsets.symmetric(
+          horizontal: layout.compact ? 12 : 18,
+          vertical: layout.compact ? 6 : 8,
+        ),
+        semanticLabel: _viewLabel(view),
+        child: Text(
+          _viewLabel(view),
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: picked ? 1 : 0.75),
+            fontSize: layout.compact ? 14 : 18,
+            fontWeight: picked ? FontWeight.w800 : FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _content(LandingLayout layout) {
+    if (_view != _ShowsView.home) return _viewContent(layout);
     if (_hero == null && _rows.isEmpty) {
       return Column(
         children: [
@@ -499,35 +558,81 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
       itemCount: _rows.length + 1,
       itemBuilder: (context, index) {
         if (index == 0) return _heroSection(layout);
-        final row = _rows[index - 1];
-        final first = index == 1 && _hero == null;
-        return switch (row) {
-          _WideRow(:final items) => LandingRow(
-            title: row.title,
-            itemCount: items.length,
-            cardWidth: layout.episodeWidth,
-            cardAspectRatio: 16 / 9,
-            hasSubtitle: true,
-            itemBuilder: (context, i) => LandingWideCard(
-              item: items[i],
-              imageApi: _client.imageApi,
-              width: layout.episodeWidth,
-              focusNode: first && i == 0 ? _firstCardFocus : null,
+        return _rowWidget(
+          _rows[index - 1],
+          layout,
+          first: index == 1 && _hero == null,
+        );
+      },
+    );
+  }
+
+  Widget _rowWidget(_Row row, LandingLayout layout, {required bool first}) {
+    return switch (row) {
+      _WideRow(:final items) => LandingRow(
+        title: row.title,
+        itemCount: items.length,
+        cardWidth: layout.episodeWidth,
+        cardAspectRatio: 16 / 9,
+        hasSubtitle: true,
+        itemBuilder: (context, i) => LandingWideCard(
+          item: items[i],
+          imageApi: _client.imageApi,
+          width: layout.episodeWidth,
+          focusNode: first && i == 0 ? _firstCardFocus : null,
+        ),
+      ),
+      _PosterRow(:final items) => LandingRow(
+        title: row.title,
+        itemCount: items.length,
+        cardWidth: layout.posterWidth,
+        cardAspectRatio: 2 / 3,
+        itemBuilder: (context, i) => LandingPosterCard(
+          item: items[i],
+          imageApi: _client.imageApi,
+          width: layout.posterWidth,
+          focusNode: first && i == 0 ? _firstCardFocus : null,
+        ),
+      ),
+    };
+  }
+
+  /// The Genres or Networks view: the bar and a row per genre or network,
+  /// with no banner, so the rows start at the top.
+  Widget _viewContent(LandingLayout layout) {
+    final rows = _visibleRows;
+    final header = SafeArea(bottom: false, child: _header(layout));
+    if (rows.isEmpty) {
+      return Column(
+        children: [
+          header,
+          Expanded(
+            child: Center(
+              child: Text(
+                _view == _ShowsView.genres
+                    ? 'No genres with enough shows yet.'
+                    : 'No networks with enough shows yet.',
+                style: TextStyle(
+                  color: AppColorScheme.onSurface.withValues(alpha: 0.8),
+                ),
+              ),
             ),
           ),
-          _PosterRow(:final items) => LandingRow(
-            title: row.title,
-            itemCount: items.length,
-            cardWidth: layout.posterWidth,
-            cardAspectRatio: 2 / 3,
-            itemBuilder: (context, i) => LandingPosterCard(
-              item: items[i],
-              imageApi: _client.imageApi,
-              width: layout.posterWidth,
-              focusNode: first && i == 0 ? _firstCardFocus : null,
-            ),
-          ),
-        };
+        ],
+      );
+    }
+    return ListView.builder(
+      key: PageStorageKey(_view),
+      padding: const EdgeInsets.only(bottom: 48),
+      itemCount: rows.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: header,
+          );
+        }
+        return _rowWidget(rows[index - 1], layout, first: false);
       },
     );
   }

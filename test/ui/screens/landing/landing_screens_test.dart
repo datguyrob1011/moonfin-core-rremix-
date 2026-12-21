@@ -307,7 +307,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the Shows home has Next Up, genres and networks', (
+  testWidgets('the Shows home switches between Home, Genres and Networks', (
     tester,
   ) async {
     await pumpSized(
@@ -321,14 +321,24 @@ void main() {
     expect(find.text('Play'), findsOneWidget);
     expect(find.text('NEXT UP'), findsOneWidget);
     expect(find.text('Show arc'), findsWidgets);
-    final down = find
-        .byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-        )
-        .first;
-    await tester.scrollUntilVisible(find.text('COMEDY'), 300, scrollable: down);
-    await tester.scrollUntilVisible(find.text('ON HBO'), 300, scrollable: down);
-    expect(find.text('ON HBO'), findsOneWidget);
+    // Genres and networks live in their own views, not on Home.
+    expect(find.text('COMEDY'), findsNothing);
+    expect(find.text('HBO'), findsNothing);
+
+    await tester.tap(find.text('Genres'));
+    await tester.pump();
+    expect(find.text('COMEDY'), findsOneWidget);
+    expect(find.text('NEXT UP'), findsNothing);
+    expect(find.text('Play'), findsNothing);
+
+    await tester.tap(find.text('Networks'));
+    await tester.pump();
+    expect(find.text('HBO'), findsOneWidget);
+    expect(find.text('COMEDY'), findsNothing);
+
+    await tester.tap(find.text('Home'));
+    await tester.pump();
+    expect(find.text('NEXT UP'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
