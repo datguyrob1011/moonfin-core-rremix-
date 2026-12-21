@@ -205,6 +205,14 @@ def main():
         logo(show, out)
         for i, ep in enumerate(show["episodes"]):
             thumb({"id": ep["id"], "colors": show["colors"]}, out, seed + i * 5)
+    for show in lib.get("tv_shows", []):
+        seed += 11
+        poster(show, out, seed)
+        backdrop(show, out, seed)
+        if show.get("logo"):
+            logo(show, out)
+        for i, ep in enumerate(show["episodes"]):
+            thumb({"id": ep["id"], "colors": show["colors"]}, out, seed + i * 5)
     for collection in lib.get("collections", []):
         seed += 11
         poster({**collection, "year": ""}, out, seed)

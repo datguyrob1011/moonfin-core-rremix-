@@ -33,6 +33,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_hub_screen.dart';
 import 'package:moonfin/ui/screens/holiday/holiday_show_screen.dart';
+import 'package:moonfin/ui/screens/landing/movies_home_data.dart';
 import 'package:moonfin/ui/screens/landing/movies_home_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -95,6 +96,45 @@ List<Map<String, dynamic>> _episodes() => [
       },
 ];
 
+Map<String, dynamic> _show(Map<String, dynamic> m) => {
+  'Id': m['id'],
+  'Type': 'Series',
+  'Name': m['name'],
+  'ProductionYear': m['year'],
+  'OfficialRating': m['rating'],
+  'Overview': m['overview'] ?? '',
+  'Genres': m['genres'] ?? const [],
+  'Studios': [
+    for (final n in (m['networks'] as List).cast<String>()) {'Name': n},
+  ],
+  'ImageTags': {'Primary': 'p', if (m['logo'] == true) 'Logo': 'l'},
+  'BackdropImageTags': ['b'],
+  'UserData': {'Played': false},
+};
+
+Map<String, dynamic> _tvEpisode(String id, {double? percent}) {
+  for (final show in _group('tv_shows')) {
+    for (final ep in (show['episodes'] as List).cast<Map<String, dynamic>>()) {
+      if (ep['id'] != id) continue;
+      return {
+        'Id': ep['id'],
+        'Type': 'Episode',
+        'Name': ep['name'],
+        'ParentIndexNumber': ep['season'],
+        'IndexNumber': ep['number'],
+        'SeriesId': show['id'],
+        'SeriesName': show['name'],
+        'ImageTags': {'Primary': 't'},
+        'UserData': {'Played': false, 'PlayedPercentage': ?percent},
+      };
+    }
+  }
+  throw StateError('no episode $id');
+}
+
+Map<String, dynamic> _showById(String id) =>
+    _show(_group('tv_shows').firstWhere((m) => m['id'] == id));
+
 class _Images extends Fake implements ImageApi {
   // Episode stills are only drawn as 16:9 "thumb" art, so an episode's
   // primary image falls back to it.
@@ -135,6 +175,7 @@ class _Items extends Fake implements ItemsApi {
     'cmov': 'Christmas Movies',
     'cep': 'Christmas Episodes',
     'collections': 'Collections',
+    'shows': 'Shows',
   };
 
   @override
@@ -215,7 +256,10 @@ class _Items extends Fake implements ItemsApi {
         ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String));
       final start = startIndex ?? 0;
       return {
-        'Items': sorted.skip(start).take(limit ?? sorted.length).map(_boxSet)
+        'Items': sorted
+            .skip(start)
+            .take(limit ?? sorted.length)
+            .map(_boxSet)
             .toList(),
         'TotalRecordCount': sorted.length,
       };
@@ -250,6 +294,33 @@ class _Items extends Fake implements ItemsApi {
     if (parentId == 'fx') {
       return _page([for (final m in _group('christmas_movies')) _movie(m)]);
     }
+    if (includeItemTypes?.contains('Episode') ?? false) {
+      final source = _lib['tv_because_you_watched']['source'] as String;
+      final show = _group('tv_shows').firstWhere((m) => m['id'] == source);
+      return _page([
+        _tvEpisode((show['episodes'] as List).first['id'] as String),
+      ]);
+    }
+    if (includeItemTypes?.contains('Series') ?? false) {
+      final shows = _group('tv_shows');
+      if (genres != null) {
+        final picked = shows
+            .where((m) => (m['genres'] as List).contains(genres.first))
+            .map(_show);
+        final rest = shows
+            .where((m) => !(m['genres'] as List).contains(genres.first))
+            .map(_show);
+        return {
+          'Items': [...picked, ...rest].take(limit ?? 24).toList(),
+          'TotalRecordCount': 12,
+        };
+      }
+      // New Episodes reads newest first, the banner takes the first logo.
+      final ordered = sortBy == 'DateLastContentAdded'
+          ? shows.reversed.toList()
+          : shows;
+      return _page([for (final m in ordered) _show(m)]);
+    }
     final movies = _group('movies');
     if (genres != null) {
       final picked = movies
@@ -282,13 +353,21 @@ class _Items extends Fake implements ItemsApi {
     String? fields,
     String? enableImageTypes,
     int? imageTypeLimit,
-  }) async => _page([
-    for (final r in _group('continue_watching'))
-      _movie(
-        _group('movies').firstWhere((m) => m['id'] == r['id']),
-        percent: (r['percent'] as num).toDouble(),
-      ),
-  ]);
+  }) async => (includeItemTypes?.contains('Episode') ?? false)
+      ? _page([
+          for (final r in _group('tv_continue_watching'))
+            _tvEpisode(
+              r['id'] as String,
+              percent: (r['percent'] as num).toDouble(),
+            ),
+        ])
+      : _page([
+          for (final r in _group('continue_watching'))
+            _movie(
+              _group('movies').firstWhere((m) => m['id'] == r['id']),
+              percent: (r['percent'] as num).toDouble(),
+            ),
+        ]);
 
   @override
   Future<Map<String, dynamic>> getLatestItems({
@@ -303,15 +382,39 @@ class _Items extends Fake implements ItemsApi {
   ]);
 
   @override
+  Future<Map<String, dynamic>> getNextUp({
+    String? seriesId,
+    String? parentId,
+    int? startIndex,
+    int? limit,
+    String? fields,
+    bool? enableResumable,
+    DateTime? nextUpDateCutoff,
+    String? enableImageTypes,
+    int? imageTypeLimit,
+  }) async => _page([
+    for (final id in (_lib['tv_next_up'] as List).cast<String>())
+      _tvEpisode(id),
+  ]);
+
+  @override
   Future<Map<String, dynamic>> getSimilarItems(
     String itemId, {
     int? limit,
     String? bypass,
-  }) async => _page([
-    for (final id
-        in (_lib['because_you_watched']['similar'] as List).cast<String>())
-      _byId(id),
-  ]);
+  }) async => itemId.startsWith('tv')
+      ? _page([
+          for (final id
+              in (_lib['tv_because_you_watched']['similar'] as List)
+                  .cast<String>())
+            _showById(id),
+        ])
+      : _page([
+          for (final id
+              in (_lib['because_you_watched']['similar'] as List)
+                  .cast<String>())
+            _byId(id),
+        ]);
 
   @override
   Future<Map<String, dynamic>> getGenres({
@@ -325,7 +428,11 @@ class _Items extends Fake implements ItemsApi {
     String? fields,
     List<String>? includeItemTypes,
   }) async => _page([
-    for (final g in const ['Comedy', 'Drama', 'Action']) {'Id': g, 'Name': g},
+    for (final g
+        in (includeItemTypes?.contains('Series') ?? false)
+            ? const ['Comedy', 'Drama', 'Mystery']
+            : const ['Comedy', 'Drama', 'Action'])
+      {'Id': g, 'Name': g},
   ]);
 }
 
@@ -513,6 +620,30 @@ void main() {
     }
     await settleImages(tester);
     await save(tester, 'movies-home-rows');
+  });
+
+  testWidgets('shows home', (tester) async {
+    await render(
+      tester,
+      const MoviesHomeScreen(
+        libraryId: 'shows',
+        libraryName: 'Shows',
+        kind: LandingKind.shows,
+      ),
+    );
+    await save(tester, 'shows-home');
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    await settleImages(tester);
+    await save(tester, 'shows-home-rows');
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    await settleImages(tester);
+    await save(tester, 'shows-home-genres');
   });
 
   testWidgets('collections', (tester) async {

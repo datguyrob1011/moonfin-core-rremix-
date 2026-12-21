@@ -36,21 +36,28 @@ class _PosterRow extends _Row {
   const _PosterRow(super.title, super.items);
 }
 
-/// Fork: a movie library's front page, in the style of a streaming app. A
-/// banner for one unwatched movie with Play and More info, then Continue
-/// Watching, Recently Added, a "Because you watched" row for each of the
-/// last couple of movies watched, and the biggest genres. The full grid is
-/// under Browse all.
+/// Fork: a movie or TV library's front page, in the style of a streaming
+/// app. A banner for one unwatched title with Play and More info, then rows,
+/// with the full grid under Browse all.
+///
+/// Movies: Continue Watching, Recently Added, a "Because you watched" row for
+/// each of the last couple of movies watched, and the biggest genres.
+///
+/// Shows ([LandingKind.shows]): a shorter banner, then Continue Watching,
+/// Next Up, New Episodes, "Because you watched" for the last couple of shows,
+/// the biggest genres and the networks with the most shows.
 class MoviesHomeScreen extends StatefulWidget {
   final String libraryId;
   final String libraryName;
   final String? serverId;
+  final LandingKind kind;
 
   const MoviesHomeScreen({
     super.key,
     required this.libraryId,
     required this.libraryName,
     this.serverId,
+    this.kind = LandingKind.movies,
   });
 
   @override
@@ -67,6 +74,9 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
   List<_Row> _rows = const [];
   bool _loading = true;
   String? _error;
+
+  bool get _shows => widget.kind == LandingKind.shows;
+  String get _itemType => widget.kind.itemType;
 
   String get _serverId =>
       widget.serverId ??
@@ -109,7 +119,7 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
     await _client.itemsApi.getItems(
       parentId: widget.libraryId,
       recursive: true,
-      includeItemTypes: const ['Movie'],
+      includeItemTypes: [_itemType],
       filters: filters,
       genres: genres,
       sortBy: sortBy,
@@ -125,6 +135,7 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
       future.catchError((Object _) => empty);
 
   Future<List<_Row>> _becauseYouWatched() async {
+    if (_shows) return _becauseYouWatchedShows();
     final recent = await _movies(
       filters: const ['IsPlayed'],
       sortBy: 'DatePlayed',
@@ -145,11 +156,66 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
     return rows.whereType<_Row>().toList();
   }
 
+  /// Shows have no played date of their own, so the last episodes watched
+  /// say which shows to build on.
+  Future<List<_Row>> _becauseYouWatchedShows() async {
+    final played = _wrap(
+      await _client.itemsApi.getItems(
+        parentId: widget.libraryId,
+        recursive: true,
+        includeItemTypes: const ['Episode'],
+        filters: const ['IsPlayed'],
+        sortBy: 'DatePlayed',
+        sortOrder: 'Descending',
+        limit: 30,
+        fields: 'SeriesId,SeriesName',
+        enableUserData: true,
+      ),
+    );
+    final rows = await Future.wait(
+      recentlyWatchedSeries(played).map((series) async {
+        final watched = AggregatedItem(
+          id: series.id,
+          serverId: _serverId,
+          rawData: {'Id': series.id, 'Name': series.name, 'Type': 'Series'},
+        );
+        final similar = _wrap(
+          await _client.itemsApi.getSimilarItems(series.id, limit: 24),
+        );
+        final items = becauseYouWatchedRow(watched, similar, type: 'Series');
+        return items.isEmpty
+            ? null
+            : _PosterRow('Because you watched ${series.name}', items);
+      }),
+    );
+    return rows.whereType<_Row>().toList();
+  }
+
+  /// One fetch of every show with its networks, counted here, rather than a
+  /// query per network.
+  Future<List<_Row>> _networkRows() async {
+    final shows = _wrap(
+      await _client.itemsApi.getItems(
+        parentId: widget.libraryId,
+        recursive: true,
+        includeItemTypes: const ['Series'],
+        sortBy: 'Random',
+        limit: 2000,
+        fields: '$_fields,Studios',
+        enableUserData: true,
+      ),
+    );
+    return [
+      for (final network in topNetworks(shows))
+        _PosterRow('On ${network.name}', network.items),
+    ];
+  }
+
   Future<List<_Row>> _genreRows() async {
     final response = await _client.itemsApi.getGenres(
       parentId: widget.libraryId,
       userId: _client.userId,
-      includeItemTypes: const ['Movie'],
+      includeItemTypes: [_itemType],
       recursive: true,
       sortBy: 'SortName',
       sortOrder: 'Ascending',
@@ -165,7 +231,7 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
         final result = await _client.itemsApi.getItems(
           parentId: widget.libraryId,
           recursive: true,
-          includeItemTypes: const ['Movie'],
+          includeItemTypes: [_itemType],
           genres: [name],
           sortBy: 'Random',
           limit: 24,
@@ -188,6 +254,7 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
   }
 
   Future<void> _load() async {
+    if (_shows) return _loadShows();
     try {
       final heroFuture = _orEmpty(
         _movies(filters: const ['IsUnplayed'], limit: 12),
@@ -226,6 +293,79 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
         if (latest.isNotEmpty) _PosterRow('Recently Added', latest),
         ...await becauseFuture,
         ...await genresFuture,
+      ];
+      if (!mounted) return;
+      setState(() {
+        _hero = hero;
+        _rows = rows;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = '$e';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _loadShows() async {
+    try {
+      final heroFuture = _orEmpty(
+        _movies(filters: const ['IsUnplayed'], limit: 12),
+        const <AggregatedItem>[],
+      );
+      final resumeFuture = _orEmpty(
+        _client.itemsApi
+            .getResumeItems(
+              parentId: widget.libraryId,
+              includeItemTypes: const ['Episode'],
+              limit: 20,
+              fields: _fields,
+            )
+            .then(_wrap),
+        const <AggregatedItem>[],
+      );
+      final nextUpFuture = _orEmpty(
+        _client.itemsApi
+            .getNextUp(
+              parentId: widget.libraryId,
+              limit: 24,
+              fields: _fields,
+              enableResumable: false,
+            )
+            .then(_wrap),
+        const <AggregatedItem>[],
+      );
+      final newEpisodesFuture = _orEmpty(
+        _movies(
+          sortBy: 'DateLastContentAdded',
+          sortOrder: 'Descending',
+          limit: 24,
+        ),
+        const <AggregatedItem>[],
+      );
+      final becauseFuture = _orEmpty(_becauseYouWatched(), const <_Row>[]);
+      final genresFuture = _orEmpty(_genreRows(), const <_Row>[]);
+      final networksFuture = _orEmpty(_networkRows(), const <_Row>[]);
+
+      final hero = pickHero(await heroFuture);
+      final resume = await resumeFuture;
+      final nextUp = withoutRepeats(await nextUpFuture, resume);
+      final newEpisodes = await newEpisodesFuture;
+      final genres = await genresFuture;
+      final networks = await networksFuture;
+      final rows = <_Row>[
+        if (resume.isNotEmpty) _WideRow('Continue Watching', resume),
+        if (nextUp.isNotEmpty) _WideRow('Next Up', nextUp),
+        if (newEpisodes.isNotEmpty) _PosterRow('New Episodes', newEpisodes),
+        ...await becauseFuture,
+        // Genres and networks take turns, so the page doesn't end in a run of
+        // one kind.
+        for (var i = 0; i < genres.length || i < networks.length; i++) ...[
+          if (i < genres.length) genres[i],
+          if (i < networks.length) networks[i],
+        ],
       ];
       if (!mounted) return;
       setState(() {
@@ -334,7 +474,9 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
                 children: [
                   Text(
                     _error == null
-                        ? 'No movies to show here yet.'
+                        ? (_shows
+                              ? 'No shows to show here yet.'
+                              : 'No movies to show here yet.')
                         : "Couldn't load this page.",
                     style: TextStyle(
                       color: AppColorScheme.onSurface.withValues(alpha: 0.8),
@@ -395,7 +537,10 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
     final header = SafeArea(bottom: false, child: _header(layout));
     if (hero == null) return header;
     final size = MediaQuery.sizeOf(context);
-    final height = layout.compact ? size.width * 0.75 : size.height * 0.62;
+    // Shows get a shorter banner so the first rows sit higher on the TV.
+    final height = layout.compact
+        ? size.width * (_shows ? 0.62 : 0.75)
+        : size.height * (_shows ? 0.48 : 0.62);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
     final backdropUrl = hideBackdrops
         ? null
@@ -472,7 +617,7 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
               children: [
                 if (logoUrl != null)
                   SizedBox(
-                    height: layout.compact ? 70 : 130,
+                    height: layout.compact ? 70 : (_shows ? 100 : 130),
                     child: Align(
                       alignment: Alignment.bottomLeft,
                       child: BoundedNetworkImage(
@@ -501,7 +646,7 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
                   const SizedBox(height: 8),
                   Text(
                     overview,
-                    maxLines: 3,
+                    maxLines: _shows ? 2 : 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),

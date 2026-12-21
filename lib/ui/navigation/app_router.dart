@@ -386,7 +386,7 @@ final appRouter = GoRouter(
           includeItemTypes: includeItemTypes,
           favoritesOnly: favoritesOnly,
         );
-        // Fork: seasonal and movie libraries open a landing page unless the grid
+        // Fork: seasonal, movie and TV libraries open a landing page unless the grid
         // was asked for.
         if (includeItemTypes == null &&
             !favoritesOnly &&
@@ -837,7 +837,8 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final personId = state.pathParameters['personId']!;
         final prefs = GetIt.instance<UserPreferences>();
-        if (prefs.get(UserPreferences.detailScreenStyle) != DetailScreenStyle.classic) {
+        if (prefs.get(UserPreferences.detailScreenStyle) !=
+            DetailScreenStyle.classic) {
           return ItemDetailScreen(
             key: ValueKey('tmdb:$personId'),
             itemId: 'tmdb:$personId',

@@ -42,7 +42,7 @@ void main() {
 
     test('everything else opens the grid', () {
       expect(
-        landingFor(name: 'TV Shows', collectionType: 'tvshows'),
+        landingFor(name: 'Music', collectionType: 'music'),
         LibraryLanding.grid,
       );
       expect(landingFor(name: 'Mixed'), LibraryLanding.grid);
@@ -110,5 +110,86 @@ void main() {
     );
     expect(heroMetaLine(movie), '2019 · PG-13 · 1h 52m');
     expect(heroMetaLine(_movie('n')), '');
+  });
+
+  test('a TV library opens the Shows home', () {
+    expect(
+      landingFor(name: 'Shows', collectionType: 'tvshows'),
+      LibraryLanding.showsHome,
+    );
+    expect(
+      landingFor(name: 'Christmas Shows', collectionType: 'tvshows'),
+      LibraryLanding.holidayHub,
+    );
+  });
+
+  test('because you watched keeps shows when asked for shows', () {
+    final row = becauseYouWatchedRow(_movie('w', type: 'Series'), [
+      _movie('m'),
+      _movie('a', type: 'Series'),
+      _movie('w', type: 'Series'),
+    ], type: 'Series');
+    expect(row.map((m) => m.id), ['a']);
+  });
+
+  test('recently watched shows: newest first, one per show', () {
+    AggregatedItem ep(String id, String series, String name) => _movie(
+      id,
+      type: 'Episode',
+      extra: {'SeriesId': series, 'SeriesName': name},
+    );
+    final out = recentlyWatchedSeries([
+      ep('1', 'bb', 'Bob\'s Burgers'),
+      ep('2', 'bb', 'Bob\'s Burgers'),
+      ep('3', 'office', 'The Office'),
+      ep('4', 'arc', 'Arcane'),
+    ]);
+    expect(out.map((s) => s.name), ['Bob\'s Burgers', 'The Office']);
+  });
+
+  test('networks: biggest first, small ones skipped', () {
+    AggregatedItem show(String id, List<String> studios) => _movie(
+      id,
+      type: 'Series',
+      extra: {
+        'Studios': [
+          for (final s in studios) {'Name': s},
+        ],
+      },
+    );
+    final shows = [
+      for (var i = 0; i < 8; i++) show('h$i', ['HBO']),
+      for (var i = 0; i < 6; i++) show('n$i', ['NBC', 'HBO']),
+      for (var i = 0; i < 2; i++) show('a$i', ['AMC']),
+    ];
+    final top = topNetworks(shows);
+    expect(top.map((n) => n.name), ['HBO', 'NBC']);
+    expect(top.first.items.length, 14);
+  });
+
+  test('next up leaves out what continue watching shows', () {
+    final resume = [_movie('a')];
+    expect(
+      withoutRepeats([_movie('a'), _movie('b')], resume).map((m) => m.id),
+      ['b'],
+    );
+  });
+
+  test('an episode card names its show, then season, episode and title', () {
+    final ep = _movie(
+      'e',
+      type: 'Episode',
+      extra: {
+        'Name': 'Pilot',
+        'SeriesName': 'Archer',
+        'ParentIndexNumber': 1,
+        'IndexNumber': 3,
+      },
+    );
+    expect(wideCardText(ep), (title: 'Archer', subtitle: 'S1:E3 · Pilot'));
+    expect(wideCardText(_movie('m', extra: {'ProductionYear': 2001})), (
+      title: 'Movie m',
+      subtitle: '2001',
+    ));
   });
 }

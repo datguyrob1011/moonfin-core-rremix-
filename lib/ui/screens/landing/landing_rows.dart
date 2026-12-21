@@ -9,6 +9,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/media_card.dart';
+import 'movies_home_data.dart';
 
 /// Fork: layout shared by the landing pages (the holiday hub, a show's
 /// holiday page and the Movies home).
@@ -165,8 +166,8 @@ class LandingPosterCard extends StatelessWidget {
   }
 }
 
-/// A wide card for Continue Watching: the item's backdrop or thumb with its
-/// progress bar. Opens the item.
+/// A wide card for Continue Watching and Next Up: the item's thumb, backdrop
+/// or episode picture with its progress bar. Opens the item.
 class LandingWideCard extends StatelessWidget {
   final AggregatedItem item;
   final ImageApi imageApi;
@@ -206,9 +207,10 @@ class LandingWideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prefs = GetIt.instance<UserPreferences>();
+    final text = wideCardText(item);
     return MediaCard(
-      title: item.name,
-      subtitle: item.productionYear?.toString(),
+      title: text.title,
+      subtitle: text.subtitle,
       imageUrl: _imageUrl(),
       width: width,
       aspectRatio: 16 / 9,
